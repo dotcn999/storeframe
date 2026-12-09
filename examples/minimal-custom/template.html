@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Minimal Custom Template · Storeframe</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./template.css" />
+</head>
+<body>
+  <header class="m-bar" data-sf-chrome>
+    <div class="m-brand">
+      <span class="m-dot"></span>
+      <span id="m-title">Apple Pure-White Minimalist · Custom Template</span>
+    </div>
+    <button class="m-btn" id="m-safe-btn">显示安全区</button>
+  </header>
+
+  <main class="m-main" id="m-main"></main>
+
+  <script type="module">
+    import { applyExportMode, getStoreframeContext, markReady } from "/src/sdk.js";
+
+    const ctx = await getStoreframeContext();
+    const { config, locale, exportId, safezone, pick, rawUrl } = ctx;
+    document.documentElement.lang = locale;
+    if (safezone) document.body.classList.add("show-safezones");
+
+    function silverPhone(src, cls) {
+      return `<div class="m-phone ${cls}">
+        <div class="m-screen">
+          <div class="m-island"></div>
+          <img src="${rawUrl(src)}" alt="" />
+        </div>
+      </div>`;
+    }
+
+    const slidesHtml = config.slides.map((s) => {
+      if (s.span === 2) {
+        return `<div class="m-slot m-slot-pano" data-export-id="${s.id}" data-base-w="1320">
+          <div class="slot-scaler">
+            <article class="m-board m-pano">
+              <div class="m-pano-grid">
+                <div class="m-head">
+                  <h1>${pick(s.leftHeadline?.line1)}<br /><span class="blue">${pick(s.leftHeadline?.accent)}</span></h1>
+                  <p>${pick(s.leftSubhead)}</p>
+                </div>
+                <div class="m-head">
+                  <h1>${pick(s.rightHeadline?.line1)}<br /><span class="blue">${pick(s.rightHeadline?.accent)}</span></h1>
+                  <p>${pick(s.rightSubhead)}</p>
+                </div>
+              </div>
+              <div class="m-pano-stage">
+                ${silverPhone(s.leftScreen, "mp-left")}
+                ${silverPhone(s.bridgeScreen, "mp-center")}
+                ${silverPhone(s.rightScreen, "mp-right")}
+              </div>
+            </article>
+          </div>
+        </div>`;
+      }
+
+      const isFocus = s.id === "minimal-focus";
+      const chips = Array.isArray(s.chips)
+        ? `<div class="m-chips">${s.chips.map((c) => `<span>${pick(c)}</span>`).join("")}</div>`
+        : "";
+
+      return `<div class="m-slot m-slot-tile" data-export-id="${s.id}" data-base-w="660">
+        <div class="slot-scaler">
+          <article class="m-board m-tile ${isFocus ? "is-silver" : ""}">
+            <div class="m-head center">
+              <h1>${pick(s.headline?.line1)}<br /><span class="blue">${pick(s.headline?.accent)}</span></h1>
+              <p>${pick(s.subhead)}</p>
+              ${chips}
+            </div>
+            <div class="m-tile-stage">
+              ${silverPhone(s.screen, "m-phone-center")}
+            </div>
+          </article>
+        </div>
+      </div>`;
+    }).join("");
+
+    const h16 = config.header.wide16x9;
+    const hu = config.header.wideUltra;
+    const sr = config.search;
+
+    document.getElementById("m-main").innerHTML = `
+      <section class="m-section">
+        <h2 class="m-sec-title">自定义模板 · Apple 极简白盒风（iPhone 6.9" · 1320 × 2868）</h2>
+        <div class="m-strip">${slidesHtml}</div>
+      </section>
+
+      <section class="m-section">
+        <h2 class="m-sec-title">标题横幅 · Header（5244 × 2950 &amp; 3840 × 1646）</h2>
+        <div class="m-header-grid">
+          <div class="m-slot m-slot-16x9" data-export-id="header-16x9" data-base-w="2622">
+            <div class="slot-scaler">
+              <article class="m-board m-header-16x9">
+                <div class="safezone-overlay"><div class="sz-box"><span>Header 5244×2950 Safe Zone</span></div></div>
+                <div class="mh-copy">
+                  <div class="mh-brand">${pick(config.brand?.name)}</div>
+                  <h1>${pick(h16.headline?.line1)}<br /><span class="blue">${pick(h16.headline?.accent)}</span></h1>
+                  <p>${pick(h16.subhead)}</p>
+                </div>
+                <div class="mh-stage">
+                  ${silverPhone(h16.backScreen, "mh-p-back")}
+                  ${silverPhone(h16.frontScreen, "mh-p-front")}
+                </div>
+              </article>
+            </div>
+          </div>
+
+          <div class="m-slot m-slot-wide" data-export-id="header-wide" data-base-w="1920">
+            <div class="slot-scaler">
+              <article class="m-board m-header-wide">
+                <div class="safezone-overlay"><div class="sz-box"><span>Header 3840×1646 Safe Zone</span></div></div>
+                <div class="mh-copy">
+                  <div class="mh-brand">${pick(config.brand?.name)}</div>
+                  <h1>${pick(hu.headline?.line1)}<br /><span class="blue">${pick(hu.headline?.accent)}</span></h1>
+                  <p>${pick(hu.subhead)}</p>
+                </div>
+                <div class="mhw-stage">
+                  ${silverPhone(hu.backScreen, "mhw-p-back")}
+                  ${silverPhone(hu.frontScreen, "mhw-p-front")}
+                </div>
+              </article>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="m-section">
+        <h2 class="m-sec-title">搜索结果创意图 · Search Results（5244 × 2950 / 3840 × 2560 / 1920 × 1280）</h2>
+        <div class="m-search-grid">
+          <div class="m-slot m-slot-16x9" data-export-id="search-16x9" data-base-w="2622">
+            <div class="slot-scaler">
+              <article class="m-board m-search-16x9">
+                <div class="ms-copy">
+                  <h1>${pick(sr.headline?.line1)}<br /><span class="blue">${pick(sr.headline?.accent)}</span></h1>
+                  <p>${pick(sr.subhead)}</p>
+                  <div class="ms-tag">${pick(sr.tag)}</div>
+                </div>
+                <div class="ms-stage">${silverPhone(sr.screen, "ms-phone")}</div>
+              </article>
+            </div>
+          </div>
+
+          <div class="m-slot m-slot-3x2" data-export-id="search-3x2" data-base-w="1920">
+            <div class="slot-scaler">
+              <article class="m-board m-search-3x2">
+                <div class="ms-copy">
+                  <h1>${pick(sr.headline?.line1)}<br /><span class="blue">${pick(sr.headline?.accent)}</span></h1>
+                  <p>${pick(sr.subhead)}</p>
+                  <div class="ms-tag">${pick(sr.tag)}</div>
+                </div>
+                <div class="ms-stage">${silverPhone(sr.screen, "ms-phone")}</div>
+              </article>
+            </div>
+          </div>
+        </div>
+      </section>
+    `;
+
+    document.getElementById("m-safe-btn")?.addEventListener("click", (e) => {
+      document.body.classList.toggle("show-safezones");
+      e.currentTarget.classList.toggle("active");
+    });
+
+    applyExportMode(exportId);
+    await markReady();
+  </script>
+</body>
+</html>

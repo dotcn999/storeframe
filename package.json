@@ -1,0 +1,42 @@
+{
+  "name": "storeframe",
+  "version": "0.1.0",
+  "type": "module",
+  "license": "MIT",
+  "description": "Cross-platform App Store creative renderer & Agent Skill pairing Goldie raw captures with editorial presets or bespoke HTML/CSS templates.",
+  "keywords": [
+    "app-store",
+    "screenshots",
+    "goldie",
+    "playwright",
+    "agent-skill",
+    "ios"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/dotcn999/storeframe.git"
+  },
+  "homepage": "https://github.com/dotcn999/storeframe#readme",
+  "bin": {
+    "storeframe": "./bin/storeframe.mjs"
+  },
+  "files": [
+    "bin/",
+    "src/",
+    "skills/",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "demo": "node bin/storeframe.mjs render --config examples/cadence/storeframe.config.json --locale all",
+    "demo:minimal": "node bin/storeframe.mjs render --config examples/minimal-custom/storeframe.config.json",
+    "preview": "node bin/storeframe.mjs preview --config examples/cadence/storeframe.config.json",
+    "doctor": "node bin/storeframe.mjs doctor --config examples/cadence/storeframe.config.json"
+  },
+  "dependencies": {
+    "playwright-core": "^1.50.0"
+  }
+}

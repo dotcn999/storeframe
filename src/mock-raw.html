@@ -1,0 +1,1075 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cadence Raw Mock Screens (660x1434 @2x = 1320x2868)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Noto+Sans+SC:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #F6F3EC;
+      --surface: #FFFFFF;
+      --surface-soft: #EDE8DC;
+      --ink: #121417;
+      --ink-2: #5E646D;
+      --ink-3: #9297A0;
+      --terracotta: #E04F26;
+      --sage: #1A7F5A;
+      --sage-bg: #E6F4EE;
+      --amber: #C97A16;
+      --amber-bg: #FDF2E1;
+      --line: rgba(18, 20, 23, 0.08);
+      --sans: "Plus Jakarta Sans", "Noto Sans SC", -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif;
+      --serif: "Instrument Serif", "Noto Serif SC", Georgia, serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background: #1B1D21;
+      font-family: var(--sans);
+      color: var(--ink);
+      -webkit-font-smoothing: antialiased;
+      font-variant-numeric: tabular-nums;
+      display: flex;
+      gap: 32px;
+      padding: 32px;
+    }
+
+    body.export-mode {
+      display: block;
+      padding: 0;
+      background: transparent;
+      overflow: clip;
+    }
+
+    body.export-mode .screen {
+      display: none;
+    }
+
+    body.export-mode .screen.active {
+      display: flex;
+    }
+
+    .screen {
+      width: 660px;
+      height: 1434px;
+      background: var(--bg);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      overflow: clip;
+      flex-shrink: 0;
+    }
+
+    .screen.dark {
+      background: #111316;
+      color: #F6F3EC;
+      --surface: #1A1D22;
+      --surface-soft: #23272E;
+      --ink: #F6F3EC;
+      --ink-2: #9AA1AC;
+      --ink-3: #6C737E;
+      --line: rgba(255, 255, 255, 0.09);
+    }
+
+    /* Authentic iOS Status Bar */
+    .ios-status {
+      height: 84px;
+      padding: 28px 44px 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 23px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      flex-shrink: 0;
+    }
+
+    .status-icons {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .app-content {
+      flex: 1;
+      padding: 16px 34px 120px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 8px;
+    }
+
+    .page-title {
+      font-size: 42px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.1;
+    }
+
+    .icon-btn {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      display: grid;
+      place-items: center;
+      color: var(--ink);
+      box-shadow: 0 4px 14px rgba(18, 20, 23, 0.05);
+    }
+
+    /* Hero Spend Card */
+    .hero-card {
+      background: #141619;
+      color: #F6F3EC;
+      border-radius: 34px;
+      padding: 34px;
+      position: relative;
+      overflow: clip;
+      box-shadow: 0 22px 44px rgba(18, 20, 23, 0.16);
+    }
+
+    .hero-card::after {
+      content: "";
+      position: absolute;
+      inset: -40% -20% auto auto;
+      width: 340px;
+      height: 340px;
+      background: radial-gradient(circle, rgba(224, 79, 38, 0.34), transparent 70%);
+      pointer-events: none;
+    }
+
+    .hero-card-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .hero-card-label {
+      font-size: 21px;
+      color: rgba(246, 243, 236, 0.68);
+      font-weight: 500;
+    }
+
+    .delta-pill {
+      padding: 8px 16px;
+      border-radius: 999px;
+      background: rgba(26, 127, 90, 0.24);
+      color: #6CE0B3;
+      font-size: 19px;
+      font-weight: 700;
+    }
+
+    .hero-amount {
+      font-size: 72px;
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      line-height: 1.05;
+      margin-bottom: 22px;
+    }
+
+    .hero-amount span {
+      font-size: 32px;
+      font-weight: 600;
+      color: rgba(246, 243, 236, 0.56);
+    }
+
+    .hero-meta-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      padding-top: 22px;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .meta-item .k {
+      font-size: 17px;
+      color: rgba(246, 243, 236, 0.55);
+      margin-bottom: 4px;
+    }
+
+    .meta-item .v {
+      font-size: 24px;
+      font-weight: 700;
+    }
+
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-top: 4px;
+    }
+
+    .section-head h2 {
+      font-size: 25px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .section-head span {
+      font-size: 20px;
+      color: var(--terracotta);
+      font-weight: 600;
+    }
+
+    .sub-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .sub-row {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 26px;
+      padding: 20px 24px;
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      box-shadow: 0 4px 16px rgba(18, 20, 23, 0.03);
+    }
+
+    .app-icon {
+      width: 64px;
+      height: 64px;
+      border-radius: 18px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      font-weight: 800;
+      font-size: 24px;
+    }
+
+    .sub-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .sub-name {
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      margin-bottom: 4px;
+    }
+
+    .sub-cycle {
+      font-size: 19px;
+      color: var(--ink-2);
+    }
+
+    .sub-price {
+      text-align: right;
+    }
+
+    .sub-price .amt {
+      font-size: 25px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .sub-price .fx {
+      font-size: 17px;
+      color: var(--ink-3);
+      margin-top: 2px;
+    }
+
+    /* Bottom Tab Bar */
+    .tab-bar {
+      position: absolute;
+      inset: auto 24px 28px 24px;
+      height: 92px;
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(20px);
+      border: 1px solid var(--line);
+      border-radius: 32px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      align-items: center;
+      padding: 0 14px;
+      box-shadow: 0 12px 32px rgba(18, 20, 23, 0.09);
+    }
+
+    .screen.dark .tab-bar {
+      background: rgba(28, 31, 37, 0.9);
+    }
+
+    .tab-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--ink-3);
+    }
+
+    .tab-item.active {
+      color: var(--terracotta);
+    }
+
+    .home-indicator {
+      position: absolute;
+      inset: auto 0 10px 0;
+      margin-inline: auto;
+      width: 190px;
+      height: 7px;
+      border-radius: 999px;
+      background: var(--ink);
+      opacity: 0.25;
+    }
+
+    /* Screen 2: Analytics */
+    .chart-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 32px;
+      padding: 30px;
+    }
+
+    .bars-grid {
+      height: 250px;
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      align-items: end;
+      gap: 18px;
+      padding-top: 26px;
+    }
+
+    .bar-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      height: 100%;
+      justify-content: flex-end;
+    }
+
+    .bar-val {
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--ink-2);
+    }
+
+    .bar-fill {
+      width: 100%;
+      border-radius: 14px;
+      background: var(--surface-soft);
+    }
+
+    .bar-col.highlight .bar-fill {
+      background: var(--terracotta);
+    }
+
+    .bar-col.highlight .bar-val {
+      color: var(--terracotta);
+    }
+
+    .bar-lbl {
+      font-size: 18px;
+      color: var(--ink-3);
+      font-weight: 600;
+    }
+
+    .cat-list {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .cat-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .cat-track {
+      grid-column: 1 / -1;
+      height: 14px;
+      border-radius: 999px;
+      background: var(--surface-soft);
+      overflow: clip;
+    }
+
+    .cat-progress {
+      height: 100%;
+      border-radius: 999px;
+    }
+
+    /* Screen 3: Calendar */
+    .cal-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 32px;
+      padding: 28px;
+    }
+
+    .cal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 22px;
+    }
+
+    .cal-month {
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .cal-weekdays {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      text-align: center;
+      font-size: 18px;
+      color: var(--ink-3);
+      font-weight: 600;
+      margin-bottom: 14px;
+    }
+
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 10px;
+    }
+
+    .cal-day {
+      aspect-ratio: 1;
+      border-radius: 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      font-size: 22px;
+      font-weight: 600;
+      position: relative;
+    }
+
+    .cal-day.muted {
+      color: var(--ink-3);
+      opacity: 0.45;
+    }
+
+    .cal-day.selected {
+      background: #141619;
+      color: #F6F3EC;
+      box-shadow: 0 10px 20px rgba(18, 20, 23, 0.2);
+    }
+
+    .cal-day.warn {
+      background: rgba(224, 79, 38, 0.11);
+      color: var(--terracotta);
+    }
+
+    .dots {
+      display: flex;
+      gap: 4px;
+    }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+    }
+
+    /* Screen 4: Alerts */
+    .alert-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 28px;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .alert-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .alert-badge {
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 17px;
+      font-weight: 700;
+    }
+
+    .badge-warn {
+      background: rgba(224, 79, 38, 0.14);
+      color: var(--terracotta);
+    }
+
+    .badge-amber {
+      background: var(--amber-bg);
+      color: var(--amber);
+    }
+
+    .badge-sage {
+      background: var(--sage-bg);
+      color: var(--sage);
+    }
+
+    .toggle-pill {
+      width: 68px;
+      height: 38px;
+      border-radius: 999px;
+      background: var(--sage);
+      padding: 4px;
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    .toggle-pill.off {
+      background: var(--surface-soft);
+      justify-content: flex-start;
+    }
+
+    .toggle-knob {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: #FFFFFF;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
+    }
+
+    /* Screen 5: Currency */
+    .fx-hero {
+      background: linear-gradient(145deg, #172A24 0%, #0F1D19 100%);
+      color: #F6F3EC;
+      border-radius: 32px;
+      padding: 30px;
+    }
+
+    .fx-chip-row {
+      display: flex;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    .fx-chip {
+      padding: 10px 16px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.09);
+      font-size: 19px;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+  <!-- SCREEN 1: Overview -->
+  <section class="screen" id="s1" data-name="01-overview">
+    <div class="ios-status">
+      <span>9:41</span>
+      <div class="status-icons">
+        <svg width="24" height="17" viewBox="0 0 24 17" fill="currentColor"><rect x="0" y="10" width="4" height="7" rx="1.2"/><rect x="6" y="7" width="4" height="10" rx="1.2"/><rect x="12" y="4" width="4" height="13" rx="1.2"/><rect x="18" y="0" width="4" height="17" rx="1.2"/></svg>
+        <svg width="22" height="17" viewBox="0 0 22 17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M1.5 5.5C7 0.8 15 0.8 20.5 5.5"/><path d="M5 9.5C8.5 6.4 13.5 6.4 17 9.5"/><circle cx="11" cy="14" r="1.8" fill="currentColor" stroke="none"/></svg>
+        <svg width="34" height="17" viewBox="0 0 34 17" fill="none"><rect x="1" y="1" width="28" height="15" rx="4.5" stroke="currentColor" stroke-width="2"/><rect x="4" y="4" width="22" height="9" rx="2.2" fill="currentColor"/><path d="M31 6V11" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+      </div>
+    </div>
+    <div class="app-content">
+      <div class="top-bar">
+        <h1 class="page-title">总览</h1>
+        <div class="icon-btn">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+        </div>
+      </div>
+
+      <div class="hero-card">
+        <div class="hero-card-row">
+          <span class="hero-card-label">12 月预估订阅总支出</span>
+          <span class="delta-pill">-18% 较上月</span>
+        </div>
+        <div class="hero-amount">¥480<span>.00</span></div>
+        <div class="hero-meta-grid">
+          <div class="meta-item"><div class="k">生效订阅</div><div class="v">12 项</div></div>
+          <div class="meta-item"><div class="k">7日内待扣</div><div class="v">¥188.00</div></div>
+          <div class="meta-item"><div class="k">年度累计已省</div><div class="v">¥1,420</div></div>
+        </div>
+      </div>
+
+      <div class="section-head">
+        <h2>近期扣费项目</h2>
+        <span>按日期排序</span>
+      </div>
+
+      <div class="sub-list">
+        <div class="sub-row">
+          <div class="app-icon" style="background:#141619;color:#F6F3EC;">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 3l7 4v10l-7 4-7-4V7l7-4z"/><circle cx="12" cy="12" r="3"/></svg>
+          </div>
+          <div class="sub-info">
+            <div class="sub-name">ChatGPT Plus</div>
+            <div class="sub-cycle">12月12日续费 · 自动汇率</div>
+          </div>
+          <div class="sub-price">
+            <div class="amt">¥145.00</div>
+            <div class="fx">$20.00/月</div>
+          </div>
+        </div>
+
+        <div class="sub-row">
+          <div class="app-icon" style="background:#EAF1FF;color:#1D5FE8;">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/></svg>
+          </div>
+          <div class="sub-info">
+            <div class="sub-name">iCloud+ 2TB</div>
+            <div class="sub-cycle">12月15日续费 · 家庭共享</div>
+          </div>
+          <div class="sub-price">
+            <div class="amt">¥68.00</div>
+            <div class="fx">人民币直扣</div>
+          </div>
+        </div>
+
+        <div class="sub-row">
+          <div class="app-icon" style="background:#FCECE7;color:#E04F26;">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><circle cx="16.5" cy="16.5" r="3.5"/></svg>
+          </div>
+          <div class="sub-info">
+            <div class="sub-name">Figma Pro</div>
+            <div class="sub-cycle">12月20日续费 · 设计工具</div>
+          </div>
+          <div class="sub-price">
+            <div class="amt">¥108.00</div>
+            <div class="fx">$15.00/月</div>
+          </div>
+        </div>
+
+        <div class="sub-row">
+          <div class="app-icon" style="background:#E6F4EE;color:#1A7F5A;">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+          </div>
+          <div class="sub-info">
+            <div class="sub-name">Spotify Duo</div>
+            <div class="sub-cycle">12月24日续费 · 影音娱乐</div>
+          </div>
+          <div class="sub-price">
+            <div class="amt">¥42.00</div>
+            <div class="fx">港区账号</div>
+          </div>
+        </div>
+
+        <div class="sub-row">
+          <div class="app-icon" style="background:#F3EEF9;color:#6E38B6;">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+          </div>
+          <div class="sub-info">
+            <div class="sub-name">Raycast Pro</div>
+            <div class="sub-cycle">12月28日续费 · 效率套件</div>
+          </div>
+          <div class="sub-price">
+            <div class="amt">¥72.00</div>
+            <div class="fx">$10.00/月</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tab-bar">
+      <div class="tab-item active">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="7" height="9" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/><rect x="14" y="12" width="7" height="9" rx="2"/><rect x="3" y="16" width="7" height="5" rx="2"/></svg>
+        <span>总览</span>
+      </div>
+      <div class="tab-item">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+        <span>日历</span>
+      </div>
+      <div class="tab-item">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+        <span>提醒</span>
+      </div>
+      <div class="tab-item">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 3v18h18"/><path d="M18 17V9M13 17V5M8 17v-3"/></svg>
+        <span>洞察</span>
+      </div>
+    </div>
+    <div class="home-indicator"></div>
+  </section>
+
+  <!-- SCREEN 2: Analytics (Dark mode showcase) -->
+  <section class="screen dark" id="s2" data-name="02-analytics">
+    <div class="ios-status">
+      <span>9:41</span>
+      <div class="status-icons">
+        <svg width="24" height="17" viewBox="0 0 24 17" fill="currentColor"><rect x="0" y="10" width="4" height="7" rx="1.2"/><rect x="6" y="7" width="4" height="10" rx="1.2"/><rect x="12" y="4" width="4" height="13" rx="1.2"/><rect x="18" y="0" width="4" height="17" rx="1.2"/></svg>
+        <svg width="22" height="17" viewBox="0 0 22 17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M1.5 5.5C7 0.8 15 0.8 20.5 5.5"/><path d="M5 9.5C8.5 6.4 13.5 6.4 17 9.5"/><circle cx="11" cy="14" r="1.8" fill="currentColor" stroke="none"/></svg>
+        <svg width="34" height="17" viewBox="0 0 34 17" fill="none"><rect x="1" y="1" width="28" height="15" rx="4.5" stroke="currentColor" stroke-width="2"/><rect x="4" y="4" width="22" height="9" rx="2.2" fill="currentColor"/><path d="M31 6V11" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+      </div>
+    </div>
+    <div class="app-content">
+      <div class="top-bar">
+        <h1 class="page-title">消费洞察</h1>
+        <span class="delta-pill">已避开 ¥96 浪费</span>
+      </div>
+
+      <div class="chart-card">
+        <div class="section-head" style="margin-top:0;margin-bottom:12px;">
+          <h2>近 6 个月订阅趋势</h2>
+          <span style="color:var(--ink-2)">均 ¥528/月</span>
+        </div>
+        <div class="bars-grid">
+          <div class="bar-col"><span class="bar-val">610</span><div class="bar-fill" style="height:84%"></div><span class="bar-lbl">7月</span></div>
+          <div class="bar-col"><span class="bar-val">592</span><div class="bar-fill" style="height:78%"></div><span class="bar-lbl">8月</span></div>
+          <div class="bar-col"><span class="bar-val">640</span><div class="bar-fill" style="height:92%"></div><span class="bar-lbl">9月</span></div>
+          <div class="bar-col"><span class="bar-val">548</span><div class="bar-fill" style="height:68%"></div><span class="bar-lbl">10月</span></div>
+          <div class="bar-col"><span class="bar-val">576</span><div class="bar-fill" style="height:74%"></div><span class="bar-lbl">11月</span></div>
+          <div class="bar-col highlight"><span class="bar-val">480</span><div class="bar-fill" style="height:56%"></div><span class="bar-lbl" style="color:var(--terracotta)">12月</span></div>
+        </div>
+      </div>
+
+      <div class="chart-card">
+        <div class="section-head" style="margin-top:0;margin-bottom:24px;">
+          <h2>分类支出占比</h2>
+          <span style="color:var(--ink-2)">本月 ¥480</span>
+        </div>
+        <div class="cat-list">
+          <div class="cat-row">
+            <span style="font-size:22px;font-weight:700;">AI 与效率工具</span>
+            <span style="font-size:22px;font-weight:700;">¥217 · 45%</span>
+            <div class="cat-track"><div class="cat-progress" style="width:45%;background:#E04F26;"></div></div>
+          </div>
+          <div class="cat-row">
+            <span style="font-size:22px;font-weight:700;">设计与开发套件</span>
+            <span style="font-size:22px;font-weight:700;">¥153 · 32%</span>
+            <div class="cat-track"><div class="cat-progress" style="width:32%;background:#D6B484;"></div></div>
+          </div>
+          <div class="cat-row">
+            <span style="font-size:22px;font-weight:700;">云盘存储</span>
+            <span style="font-size:22px;font-weight:700;">¥68 · 14%</span>
+            <div class="cat-track"><div class="cat-progress" style="width:14%;background:#59B78F;"></div></div>
+          </div>
+          <div class="cat-row">
+            <span style="font-size:22px;font-weight:700;">影音娱乐</span>
+            <span style="font-size:22px;font-weight:700;">¥42 · 9%</span>
+            <div class="cat-track"><div class="cat-progress" style="width:9%;background:#6C7A89;"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="sub-row">
+        <div class="app-icon" style="background:rgba(26,127,90,0.2);color:#6CE0B3;">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+        </div>
+        <div class="sub-info">
+          <div class="sub-name">年度冗余体检完成</div>
+          <div class="sub-cycle">发现 2 个功能重叠的云盘方案</div>
+        </div>
+        <div class="sub-price"><div class="amt" style="color:#6CE0B3;">省 ¥360/年</div></div>
+      </div>
+    </div>
+
+    <div class="tab-bar">
+      <div class="tab-item">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="7" height="9" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/><rect x="14" y="12" width="7" height="9" rx="2"/><rect x="3" y="16" width="7" height="5" rx="2"/></svg>
+        <span>总览</span>
+      </div>
+      <div class="tab-item">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+        <span>日历</span>
+      </div>
+      <div class="tab-item">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+        <span>提醒</span>
+      </div>
+      <div class="tab-item active">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 3v18h18"/><path d="M18 17V9M13 17V5M8 17v-3"/></svg>
+        <span>洞察</span>
+      </div>
+    </div>
+    <div class="home-indicator"></div>
+  </section>
+
+  <!-- SCREEN 3: Calendar -->
+  <section class="screen" id="s3" data-name="03-calendar">
+    <div class="ios-status">
+      <span>9:41</span>
+      <div class="status-icons">
+        <svg width="24" height="17" viewBox="0 0 24 17" fill="currentColor"><rect x="0" y="10" width="4" height="7" rx="1.2"/><rect x="6" y="7" width="4" height="10" rx="1.2"/><rect x="12" y="4" width="4" height="13" rx="1.2"/><rect x="18" y="0" width="4" height="17" rx="1.2"/></svg>
+        <svg width="22" height="17" viewBox="0 0 22 17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M1.5 5.5C7 0.8 15 0.8 20.5 5.5"/><path d="M5 9.5C8.5 6.4 13.5 6.4 17 9.5"/><circle cx="11" cy="14" r="1.8" fill="currentColor" stroke="none"/></svg>
+        <svg width="34" height="17" viewBox="0 0 34 17" fill="none"><rect x="1" y="1" width="28" height="15" rx="4.5" stroke="currentColor" stroke-width="2"/><rect x="4" y="4" width="22" height="9" rx="2.2" fill="currentColor"/><path d="M31 6V11" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+      </div>
+    </div>
+    <div class="app-content">
+      <div class="top-bar">
+        <h1 class="page-title">账单日历</h1>
+        <span style="font-size:21px;font-weight:700;color:var(--terracotta);">本月待扣 ¥312</span>
+      </div>
+
+      <div class="cal-card">
+        <div class="cal-head">
+          <div class="cal-month">2026年 12月</div>
+          <div style="font-size:19px;color:var(--ink-2);font-weight:600;">7 个扣费日</div>
+        </div>
+        <div class="cal-weekdays">
+          <span>日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span>
+        </div>
+        <div class="cal-grid">
+          <div class="cal-day muted">29</div><div class="cal-day muted">30</div>
+          <div class="cal-day">1</div>
+          <div class="cal-day">2<div class="dots"><span class="dot" style="background:#1A7F5A"></span></div></div>
+          <div class="cal-day">3</div><div class="cal-day">4</div>
+          <div class="cal-day">5<div class="dots"><span class="dot" style="background:#1D5FE8"></span></div></div>
+          <div class="cal-day">6</div><div class="cal-day">7</div><div class="cal-day">8</div><div class="cal-day">9</div>
+          <div class="cal-day">10</div><div class="cal-day">11</div>
+          <div class="cal-day selected">12<div class="dots"><span class="dot" style="background:#E04F26"></span><span class="dot" style="background:#D6B484"></span></div></div>
+          <div class="cal-day">13</div><div class="cal-day">14</div>
+          <div class="cal-day warn">15<div class="dots"><span class="dot" style="background:#E04F26"></span></div></div>
+          <div class="cal-day">16</div><div class="cal-day">17</div><div class="cal-day">18</div><div class="cal-day">19</div>
+          <div class="cal-day">20<div class="dots"><span class="dot" style="background:#E04F26"></span></div></div>
+          <div class="cal-day">21</div><div class="cal-day">22</div><div class="cal-day">23</div>
+          <div class="cal-day">24<div class="dots"><span class="dot" style="background:#1A7F5A"></span></div></div>
+          <div class="cal-day">25</div><div class="cal-day">26</div><div class="cal-day">27</div>
+          <div class="cal-day warn">28<div class="dots"><span class="dot" style="background:#6E38B6"></span><span class="dot" style="background:#E04F26"></span></div></div>
+          <div class="cal-day">29</div><div class="cal-day">30</div><div class="cal-day">31</div>
+        </div>
+      </div>
+
+      <div class="section-head">
+        <h2>12月12日 · 即将扣费</h2>
+        <span>4 天后</span>
+      </div>
+
+      <div class="sub-list">
+        <div class="sub-row">
+          <div class="app-icon" style="background:#141619;color:#F6F3EC;">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 3l7 4v10l-7 4-7-4V7l7-4z"/></svg>
+          </div>
+          <div class="sub-info">
+            <div class="sub-name">ChatGPT Plus</div>
+            <div class="sub-cycle">Visa *4092 · 已开启前 3 天提醒</div>
+          </div>
+          <div class="sub-price"><div class="amt">¥145.00</div></div>
+        </div>
+        <div class="sub-row">
+          <div class="app-icon" style="background:#FDF2E1;color:#C97A16;">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+          </div>
+          <div class="sub-info">
+            <div class="sub-name">Readwise Reader</div>
+            <div class="sub-cycle">7 天试用即将结束 · 点击退订</div>
+          </div>
+          <div class="sub-price"><div class="amt" style="color:var(--terracotta);">¥64.00</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tab-bar">
+      <div class="tab-item">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="7" height="9" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/><rect x="14" y="12" width="7" height="9" rx="2"/><rect x="3" y="16" width="7" height="5" rx="2"/></svg>
+        <span>总览</span>
+      </div>
+      <div class="tab-item active">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+        <span>日历</span>
+      </div>
+      <div class="tab-item">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+        <span>提醒</span>
+      </div>
+      <div class="tab-item">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 3v18h18"/><path d="M18 17V9M13 17V5M8 17v-3"/></svg>
+        <span>洞察</span>
+      </div>
+    </div>
+    <div class="home-indicator"></div>
+  </section>
+
+  <!-- SCREEN 4: Alerts -->
+  <section class="screen" id="s4" data-name="04-alerts">
+    <div class="ios-status">
+      <span>9:41</span>
+      <div class="status-icons">
+        <svg width="24" height="17" viewBox="0 0 24 17" fill="currentColor"><rect x="0" y="10" width="4" height="7" rx="1.2"/><rect x="6" y="7" width="4" height="10" rx="1.2"/><rect x="12" y="4" width="4" height="13" rx="1.2"/><rect x="18" y="0" width="4" height="17" rx="1.2"/></svg>
+        <svg width="22" height="17" viewBox="0 0 22 17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M1.5 5.5C7 0.8 15 0.8 20.5 5.5"/><path d="M5 9.5C8.5 6.4 13.5 6.4 17 9.5"/><circle cx="11" cy="14" r="1.8" fill="currentColor" stroke="none"/></svg>
+        <svg width="34" height="17" viewBox="0 0 34 17" fill="none"><rect x="1" y="1" width="28" height="15" rx="4.5" stroke="currentColor" stroke-width="2"/><rect x="4" y="4" width="22" height="9" rx="2.2" fill="currentColor"/><path d="M31 6V11" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+      </div>
+    </div>
+    <div class="app-content">
+      <div class="top-bar">
+        <h1 class="page-title">智能提醒</h1>
+        <span class="alert-badge badge-sage">守护中</span>
+      </div>
+
+      <div class="alert-card">
+        <div class="alert-top">
+          <span class="alert-badge badge-warn">试用即将结束</span>
+          <span style="font-size:19px;color:var(--ink-3);">还剩 2 天</span>
+        </div>
+        <div style="font-size:27px;font-weight:800;">Adobe Creative Cloud</div>
+        <div style="font-size:21px;color:var(--ink-2);line-height:1.45;">免费试用将在 12月10日 自动转为包年方案，预计扣款 ¥2,188.00。</div>
+        <div style="display:flex;gap:12px;padding-top:6px;">
+          <div style="flex:1;background:#141619;color:#F6F3EC;border-radius:16px;padding:16px;text-align:center;font-size:20px;font-weight:700;">去 Apple 退订</div>
+          <div style="padding:16px 22px;background:var(--surface-soft);border-radius:16px;font-size:20px;font-weight:600;">保留</div>
+        </div>
+      </div>
+
+      <div class="alert-card">
+        <div class="alert-top">
+          <span class="alert-badge badge-amber">检测到涨价 +22%</span>
+          <span style="font-size:19px;color:var(--ink-3);">下周期生效</span>
+        </div>
+        <div style="font-size:27px;font-weight:800;">Notion Plus 年付</div>
+        <div style="font-size:21px;color:var(--ink-2);line-height:1.45;">账单金额由 ¥680 上调至 ¥830，已为你标记至待确认清单。</div>
+      </div>
+
+      <div class="section-head">
+        <h2>默认提醒规则</h2>
+        <span>全部生效</span>
+      </div>
+
+      <div class="sub-list">
+        <div class="sub-row" style="justify-content:space-between;">
+          <div>
+            <div class="sub-name">扣费前 3 天推送提醒</div>
+            <div class="sub-cycle">支持日历同步与静默时段</div>
+          </div>
+          <div class="toggle-pill"><div class="toggle-knob"></div></div>
+        </div>
+        <div class="sub-row" style="justify-content:space-between;">
+          <div>
+            <div class="sub-name">涨价与重复扣款拦截</div>
+            <div class="sub-cycle">金额波动超过 5% 自动标红</div>
+          </div>
+          <div class="toggle-pill"><div class="toggle-knob"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tab-bar">
+      <div class="tab-item">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="7" height="9" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/><rect x="14" y="12" width="7" height="9" rx="2"/><rect x="3" y="16" width="7" height="5" rx="2"/></svg>
+        <span>总览</span>
+      </div>
+      <div class="tab-item">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+        <span>日历</span>
+      </div>
+      <div class="tab-item active">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+        <span>提醒</span>
+      </div>
+      <div class="tab-item">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 3v18h18"/><path d="M18 17V9M13 17V5M8 17v-3"/></svg>
+        <span>洞察</span>
+      </div>
+    </div>
+    <div class="home-indicator"></div>
+  </section>
+
+  <!-- SCREEN 5: Multi-Currency -->
+  <section class="screen" id="s5" data-name="05-currency">
+    <div class="ios-status">
+      <span>9:41</span>
+      <div class="status-icons">
+        <svg width="24" height="17" viewBox="0 0 24 17" fill="currentColor"><rect x="0" y="10" width="4" height="7" rx="1.2"/><rect x="6" y="7" width="4" height="10" rx="1.2"/><rect x="12" y="4" width="4" height="13" rx="1.2"/><rect x="18" y="0" width="4" height="17" rx="1.2"/></svg>
+        <svg width="22" height="17" viewBox="0 0 22 17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M1.5 5.5C7 0.8 15 0.8 20.5 5.5"/><path d="M5 9.5C8.5 6.4 13.5 6.4 17 9.5"/><circle cx="11" cy="14" r="1.8" fill="currentColor" stroke="none"/></svg>
+        <svg width="34" height="17" viewBox="0 0 34 17" fill="none"><rect x="1" y="1" width="28" height="15" rx="4.5" stroke="currentColor" stroke-width="2"/><rect x="4" y="4" width="22" height="9" rx="2.2" fill="currentColor"/><path d="M31 6V11" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+      </div>
+    </div>
+    <div class="app-content">
+      <div class="top-bar">
+        <h1 class="page-title">多币种换算</h1>
+        <span style="font-size:21px;font-weight:700;color:var(--sage);">本位币 CNY</span>
+      </div>
+
+      <div class="fx-hero">
+        <div style="font-size:20px;color:rgba(246,243,236,0.68);margin-bottom:10px;">实时汇率折算总计</div>
+        <div style="font-size:56px;font-weight:800;letter-spacing:-0.03em;">¥480.00</div>
+        <div class="fx-chip-row">
+          <div class="fx-chip">USD 7.24</div>
+          <div class="fx-chip">EUR 7.68</div>
+          <div class="fx-chip">JPY 0.048</div>
+        </div>
+      </div>
+
+      <div class="section-head">
+        <h2>外币订阅明细</h2>
+        <span>每小时同步</span>
+      </div>
+
+      <div class="sub-list">
+        <div class="sub-row">
+          <div class="app-icon" style="background:#141619;color:#F6F3EC;">$</div>
+          <div class="sub-info">
+            <div class="sub-name">ChatGPT Plus</div>
+            <div class="sub-cycle">美元结算 · 汇率 7.24</div>
+          </div>
+          <div class="sub-price"><div class="amt">¥145.00</div><div class="fx">$20.00</div></div>
+        </div>
+        <div class="sub-row">
+          <div class="app-icon" style="background:#FCECE7;color:#E04F26;">¥</div>
+          <div class="sub-info">
+            <div class="sub-name">Nintendo Online</div>
+            <div class="sub-cycle">日元区年付折算 · 汇率 0.048</div>
+          </div>
+          <div class="sub-price"><div class="amt">¥19.20</div><div class="fx">¥400/月</div></div>
+        </div>
+        <div class="sub-row">
+          <div class="app-icon" style="background:#EAF1FF;color:#1D5FE8;">€</div>
+          <div class="sub-info">
+            <div class="sub-name">Proton Unlimited</div>
+            <div class="sub-cycle">欧元结算 · 汇率 7.68</div>
+          </div>
+          <div class="sub-price"><div class="amt">¥76.70</div><div class="fx">€9.99</div></div>
+        </div>
+        <div class="sub-row">
+          <div class="app-icon" style="background:#E6F4EE;color:#1A7F5A;">HK$</div>
+          <div class="sub-info">
+            <div class="sub-name">Spotify Duo</div>
+            <div class="sub-cycle">港币结算 · 汇率 0.93</div>
+          </div>
+          <div class="sub-price"><div class="amt">¥42.00</div><div class="fx">HK$45.00</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tab-bar">
+      <div class="tab-item">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="7" height="9" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/><rect x="14" y="12" width="7" height="9" rx="2"/><rect x="3" y="16" width="7" height="5" rx="2"/></svg>
+        <span>总览</span>
+      </div>
+      <div class="tab-item">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+        <span>日历</span>
+      </div>
+      <div class="tab-item">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+        <span>提醒</span>
+      </div>
+      <div class="tab-item active">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 3v18h18"/><path d="M18 17V9M13 17V5M8 17v-3"/></svg>
+        <span>洞察</span>
+      </div>
+    </div>
+    <div class="home-indicator"></div>
+  </section>
+
+  <script>
+    const params = new URLSearchParams(location.search);
+    const target = params.get("export");
+    if (target) {
+      document.body.classList.add("export-mode");
+      const el = document.querySelector(`[data-name="${target}"]`);
+      if (el) el.classList.add("active");
+    }
+  </script>
+</body>
+</html>

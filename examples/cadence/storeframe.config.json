@@ -1,0 +1,170 @@
+{
+  "brand": {
+    "name": {
+      "zh-CN": "节律账本",
+      "en-US": "Cadence"
+    }
+  },
+  "locales": ["zh-CN", "en-US"],
+  "rawDir": "../../raw/iphone-6.9",
+  "outDir": "../../out",
+  "theme": {
+    "preset": "editorial-warm"
+  },
+  "targets": {
+    "screenshots": true,
+    "header": true,
+    "search": true
+  },
+  "slides": [
+    {
+      "id": "hero-popout",
+      "archetype": "hero-popout",
+      "screen": "01-overview.png",
+      "headline": {
+        "line1": { "zh-CN": "掌控每一笔", "en-US": "Master every" },
+        "accent": { "zh-CN": "订阅开销", "en-US": "recurring bill" }
+      },
+      "subhead": {
+        "zh-CN": "每月支出、续费日与隐形扣款，打开即见全局。",
+        "en-US": "Monthly spend, renewal dates, and silent charges in one clear view."
+      },
+      "popoutCard": {
+        "label": { "zh-CN": "本月订阅总额", "en-US": "Monthly Subscriptions" },
+        "value": { "zh-CN": "¥480.00", "en-US": "$68.50" },
+        "badge": { "zh-CN": "较上月 -18%", "en-US": "-18% vs last mo" },
+        "meta": {
+          "zh-CN": "已自动合并 12 项跨币种服务",
+          "en-US": "12 multi-currency plans synced"
+        }
+      }
+    },
+    {
+      "id": "dark-depth",
+      "archetype": "dark-depth",
+      "screen": "02-analytics.png",
+      "bgNum": "365",
+      "headline": {
+        "line1": { "zh-CN": "告别", "en-US": "Zero" },
+        "accent": { "zh-CN": "静默续费", "en-US": "surprise renewals" }
+      },
+      "subhead": {
+        "zh-CN": "试用结束与涨价前主动提醒，再也不交冤枉钱。",
+        "en-US": "Get notified before trials convert or prices quietly climb."
+      },
+      "pills": [
+        {
+          "title": { "zh-CN": "扣费前 3 天提醒", "en-US": "3-Day Renewal Alert" },
+          "meta": { "zh-CN": "ChatGPT Plus · 12月12日", "en-US": "ChatGPT Plus · Dec 12" }
+        },
+        {
+          "title": { "zh-CN": "自动汇率折算", "en-US": "Live FX Conversion" },
+          "meta": { "zh-CN": "USD / JPY / EUR → CNY", "en-US": "EUR / JPY / GBP → USD" }
+        }
+      ]
+    },
+    {
+      "id": "panorama",
+      "archetype": "panorama-bridge",
+      "leftScreen": "03-calendar.png",
+      "bridgeScreen": "01-overview.png",
+      "rightScreen": "04-alerts.png",
+      "leftHeadline": {
+        "line1": { "zh-CN": "全月账单日历，", "en-US": "Every renewal date," },
+        "accent": { "zh-CN": "扣款节奏一眼看清", "en-US": "mapped at a glance" }
+      },
+      "leftSubhead": {
+        "zh-CN": "按周汇总待扣金额，高额续费日提前标红预警。",
+        "en-US": "Spot heavy billing weeks early with color-coded calendar dots."
+      },
+      "rightHeadline": {
+        "line1": { "zh-CN": "涨价与试用到期，", "en-US": "Price hikes & trials," },
+        "accent": { "zh-CN": "先一步替你拦截", "en-US": "caught before billing" }
+      },
+      "rightSubhead": {
+        "zh-CN": "检测账单异常波动，一键直达退订管理页。",
+        "en-US": "Instant alerts when a plan jumps in price or exits free trial."
+      },
+      "bridgeChip": {
+        "zh-CN": "下周待扣 ¥188.00 · 3 项即将续费",
+        "en-US": "Due next week $26.90 · 3 upcoming"
+      }
+    },
+    {
+      "id": "callout-widgets",
+      "archetype": "widgets",
+      "screen": "05-currency.png",
+      "headline": {
+        "line1": { "zh-CN": "桌面小组件", "en-US": "Live Widgets," },
+        "accent": { "zh-CN": "抬腕即查", "en-US": "always visible" }
+      },
+      "subhead": {
+        "zh-CN": "无需打开 App，锁屏与主屏幕实时追踪下次扣费。",
+        "en-US": "Track your next charge and budget pacing right from the Lock Screen."
+      },
+      "widgetTop": {
+        "label": { "zh-CN": "下一次扣费", "en-US": "Next Renewal" },
+        "title": { "zh-CN": "iCloud+ 2TB", "en-US": "iCloud+ 2TB" },
+        "highlight": { "zh-CN": "3 天后", "en-US": "In 3 days" },
+        "trailing": { "zh-CN": "¥68.00", "en-US": "$9.99" }
+      },
+      "widgetBottom": {
+        "label": { "zh-CN": "本月预算剩余", "en-US": "Monthly Budget Left" },
+        "value": { "zh-CN": "¥120", "en-US": "$18" },
+        "progress": 80,
+        "sub": { "zh-CN": "已使用 80% · 节律良好", "en-US": "80% allocated · On pace" }
+      }
+    }
+  ],
+  "header": {
+    "wide16x9": {
+      "frontScreen": "01-overview.png",
+      "backScreen": "02-analytics.png",
+      "headline": {
+        "line1": { "zh-CN": "看清每一笔", "en-US": "See every" },
+        "accent": { "zh-CN": "隐形订阅", "en-US": "quiet charge" }
+      },
+      "subhead": {
+        "zh-CN": "跨币种自动记账 · 到期前 3 天提醒 · 智能发现重复扣费",
+        "en-US": "Multi-currency tracking · 3-day trial alerts · Smart waste detection"
+      },
+      "kpiCard": {
+        "tag": { "zh-CN": "实时节省追踪", "en-US": "Annualized Savings" },
+        "value": { "zh-CN": "¥1,420", "en-US": "$240" },
+        "unit": { "zh-CN": "/ 年已省", "en-US": "/ yr saved" },
+        "sub": {
+          "zh-CN": "已自动识别 4 项低频冗余订阅",
+          "en-US": "4 unused subscriptions flagged"
+        }
+      }
+    },
+    "wideUltra": {
+      "frontScreen": "01-overview.png",
+      "backScreen": "03-calendar.png",
+      "headline": {
+        "line1": { "zh-CN": "让每笔订阅支出", "en-US": "Subscription clarity," },
+        "accent": { "zh-CN": "清晰可控", "en-US": "built for calm" }
+      },
+      "subhead": {
+        "zh-CN": "自动汇总周期账单 · 涨价与试用结束提前预警",
+        "en-US": "Unified renewal calendar · Early price-hike & trial alerts"
+      }
+    }
+  },
+  "search": {
+    "screen": "01-overview.png",
+    "headline": {
+      "line1": { "zh-CN": "看清每一笔", "en-US": "Control every" },
+      "accent": { "zh-CN": "订阅扣费", "en-US": "subscription" }
+    },
+    "subhead": {
+      "zh-CN": "到期预警 · 汇率换算 · 分类透视",
+      "en-US": "Renewal alerts · Live FX · Spend insights"
+    },
+    "popCard": {
+      "label": { "zh-CN": "本月订阅支出", "en-US": "Monthly Spend" },
+      "value": { "zh-CN": "¥480.00", "en-US": "$68.50" },
+      "delta": { "zh-CN": "-18% 省 ¥96", "en-US": "-18% saved" }
+    }
+  }
+}

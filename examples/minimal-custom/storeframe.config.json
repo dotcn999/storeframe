@@ -1,0 +1,90 @@
+{
+  "template": "./template.html",
+  "brand": {
+    "name": { "zh-CN": "节律账本", "en-US": "Cadence" }
+  },
+  "locales": ["zh-CN"],
+  "rawDir": "../../raw/iphone-6.9",
+  "outDir": "./out",
+  "targets": {
+    "screenshots": true,
+    "header": true,
+    "search": true
+  },
+  "slides": [
+    {
+      "id": "minimal-hero",
+      "screen": "01-overview.png",
+      "headline": {
+        "line1": { "zh-CN": "每一笔订阅" },
+        "accent": { "zh-CN": "一目了然" }
+      },
+      "subhead": { "zh-CN": "极简账单视图，自动合并跨币种周期扣款。" }
+    },
+    {
+      "id": "minimal-focus",
+      "screen": "02-analytics.png",
+      "headline": {
+        "line1": { "zh-CN": "消费趋势" },
+        "accent": { "zh-CN": "清晰呈现" }
+      },
+      "subhead": { "zh-CN": "月度波动与分类占比，帮你在第一时间发现冗余支出。" },
+      "chips": ["近 6 个月趋势", "自动识别冗余"]
+    },
+    {
+      "id": "minimal-panorama",
+      "span": 2,
+      "leftScreen": "03-calendar.png",
+      "bridgeScreen": "01-overview.png",
+      "rightScreen": "04-alerts.png",
+      "leftHeadline": {
+        "line1": { "zh-CN": "续费日历，" },
+        "accent": { "zh-CN": "精准排期" }
+      },
+      "leftSubhead": { "zh-CN": "提前看清未来每一周的待扣金额。" },
+      "rightHeadline": {
+        "line1": { "zh-CN": "涨价与试用，" },
+        "accent": { "zh-CN": "提前提醒" }
+      },
+      "rightSubhead": { "zh-CN": "不再被静默自动续费打个措手不及。" }
+    },
+    {
+      "id": "minimal-widgets",
+      "screen": "05-currency.png",
+      "headline": {
+        "line1": { "zh-CN": "全球币种" },
+        "accent": { "zh-CN": "实时折算" }
+      },
+      "subhead": { "zh-CN": "原生支持多币种账单，汇率每小时静默同步。" }
+    }
+  ],
+  "header": {
+    "wide16x9": {
+      "frontScreen": "01-overview.png",
+      "backScreen": "03-calendar.png",
+      "headline": {
+        "line1": { "zh-CN": "专为订阅而生的" },
+        "accent": { "zh-CN": "极简账本" }
+      },
+      "subhead": { "zh-CN": "周期汇总 · 扣费预警 · 多币种换算" }
+    },
+    "wideUltra": {
+      "frontScreen": "01-overview.png",
+      "backScreen": "05-currency.png",
+      "headline": {
+        "line1": { "zh-CN": "订阅管理，" },
+        "accent": { "zh-CN": "本该如此纯粹" }
+      },
+      "subhead": { "zh-CN": "App Store 标题横幅自定义模板示例" }
+    }
+  },
+  "search": {
+    "screen": "01-overview.png",
+    "headline": {
+      "line1": { "zh-CN": "极简掌控" },
+      "accent": { "zh-CN": "每笔订阅" }
+    },
+    "subhead": { "zh-CN": "日历视图 · 扣费提醒 · 自动汇率" },
+    "tag": { "zh-CN": "已节省 ¥1,420 / 年" }
+  }
+}
