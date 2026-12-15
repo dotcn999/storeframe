@@ -40,10 +40,67 @@ All relative paths (`template`, `rawDir`, `outDir`, `brand.iconPath`) resolve re
 When a custom `template.html` is active, `storeframe` mounts its directory at `/custom/` and provides:
 
 ### 1. Server Endpoints
-- `/api/config.json`: Normalized config JSON.
+- `/api/config.json`: Effective config JSON (GET) — saved structural edits (`edits.slides`) are already merged in.
+- `/api/editor`: Editor capability descriptor (GET): `{ isCustom, layoutField, layouts, designVars, fontVars, fonts }`, derived from the template type plus optional `config.editor`.
+- `/api/screens?locale=<loc>`: Lists raw PNG filenames available in `rawDir` for the screen picker.
+- `/api/edits`: Visual-editor overrides. `GET` returns `{ edits }`; `PUT` with `{ "edits": { ... } }` persists them into the `edits` block of `storeframe.config.json` and returns `{ ok, edits, config }`.
+- `/api/render`: `POST { locales: [...] }` runs the full renderer from Studio and returns `{ ok, locales, outDir, logs }`.
 - `/raw/<locale>/<filename>`: Resolves and streams the raw simulator PNG from `rawDir`.
 - `/brand-icon`: Streams `brand.iconPath` if configured.
 - `/src/sdk.js`: Browser helper SDK.
+- `/src/editor.js`: Visual editor module (`createEditor({ config, getLocale, onRerender?, onLocaleChange? })` → `{ apply, applyDesign, mount, refresh, setEnabled, isEnabled, getEdits, undo, redo }`).
+
+### 1b. Visual Editor Contract (optional, for custom templates)
+```js
+import { createEditor } from "/src/editor.js";
+const editor = createEditor({
+  config,
+  getLocale: () => locale,
+  onRerender: () => renderMain(), // optional: re-render DOM after slide order/layout/screen changes
+});
+// initial render, then:
+editor.mount(document.getElementById("sf-edit-slot")); // toolbar toggle (opens the Studio side panel)
+editor.apply(root); // applies persisted transforms + text overrides + design vars
+```
+- `data-sf-move="<stable-id>"` on a draggable block. Transforms are stored in `edits.elements[id] = { dx, dy, rotate?, scale? }` (unscaled artboard px / degrees / factor) and applied via CSS `translate` / `rotate` / `scale`.
+- `data-sf-text="<path>"` on a leaf text node. Overrides are stored in `edits.text[path][locale]`, or under `"*"` when the element also has `data-sf-scope="global"`. Use stable IDs in paths (not array indexes) so copy survives slide reordering.
+- Call `editor.apply()` after re-rendering on locale/theme changes. Without `onRerender`, structural edits fall back to a page reload with the editor re-opened automatically.
+- Editor UI language follows `getLocale()` (Chinese for `zh*`, English otherwise); auto-reopen state is kept in `sessionStorage["sf-ed-open"]` (skipped in export captures since `mount()` is only called outside export mode).
+
+### 1c. `editor` Config Block (optional, custom template design schema)
+```json
+"editor": {
+  "layouts": [{ "id": "hero", "label": "Hero" }, { "id": "obsidian", "label": "Obsidian" }],
+  "designVars": [
+    { "var": "--cl-primary", "label": "主色 Primary" },
+    { "var": "--cl-ink", "label": "文字 Ink" }
+  ],
+  "fontVars": ["--font-display", "--font-body"],
+  "fonts": [
+    { "id": "default", "label": "默认字体", "value": "" },
+    { "id": "system", "label": "系统字体", "value": "-apple-system, sans-serif" }
+  ]
+}
+```
+- `layouts` are written to `slides[i].variant` for custom templates (built-in templates use `archetype` with a built-in list).
+- `designVars` render color pickers; overrides are stored in `edits.design.vars` and applied as CSS custom properties on `document.documentElement` (including export captures). A font option with `value: ""` clears the override so the template's own CSS wins.
+- Built-in templates expose theme presets (`edits.design.preset`), token color pickers, and font stacks automatically.
+
+### 1d. `edits` Data Model
+```json
+"edits": {
+  "elements": { "slide:hero:phone": { "dx": 12, "dy": -8, "rotate": 4, "scale": 1.05 } },
+  "text": { "slides.hero.headline.line1": { "zh-CN": "新的标题" } },
+  "slides": {
+    "order": ["hero", "dark"],
+    "overrides": { "hero": { "screen": "02.png", "variant": "obsidian" } },
+    "added": [{ "id": "hero-copy", "...": "full slide object" }],
+    "removed": ["old-slide"]
+  },
+  "design": { "preset": "nordic-mint", "vars": { "--accent": "#157a5e" } }
+}
+```
+`applyStructuralEdits()` in `src/edits.js` resolves `slides` into an effective config used by `/api/config.json` and `storeframe render`.
 
 ### 2. Browser SDK (`/src/sdk.js`)
 ```js

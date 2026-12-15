@@ -113,6 +113,35 @@ export function resolveRawFile(config, locale, screenFile) {
 }
 
 /**
+ * List the PNG filenames available in the raw screenshots directory for a locale.
+ */
+export async function listRawScreens(config, locale) {
+  const tmpl = config._meta.rawDirTemplate;
+  const candidates = [];
+  if (tmpl.includes("{locale}")) {
+    candidates.push(tmpl.replaceAll("{locale}", locale));
+    candidates.push(tmpl.replace(/\/?\{locale\}\/?/, ""));
+  } else {
+    candidates.push(join(tmpl, locale));
+    candidates.push(tmpl);
+  }
+  for (const dir of candidates) {
+    if (!dir || !existsSync(dir)) continue;
+    try {
+      const entries = await readdir(dir, { withFileTypes: true });
+      const files = entries
+        .filter((e) => e.isFile() && e.name.toLowerCase().endsWith(".png"))
+        .map((e) => e.name)
+        .sort();
+      if (files.length > 0) return files;
+    } catch {
+      /* try next candidate */
+    }
+  }
+  return [];
+}
+
+/**
  * List all raw screen filenames referenced by slides, header, and search targets.
  */
 export function collectReferencedScreens(config) {
@@ -169,16 +198,18 @@ const STARTER_CUSTOM_HTML = `<!DOCTYPE html>
 <body>
   <header class="sf-studio-bar" data-sf-chrome>
     <strong id="sf-title">Storeframe Custom Studio</strong>
-    <div id="sf-locale-bar" class="sf-controls"></div>
+    <div id="sf-locale-bar" class="sf-controls"><span id="sf-edit-slot"></span></div>
   </header>
 
   <main class="sf-main" id="sf-root"></main>
 
   <script type="module">
     import { applyExportMode, getStoreframeContext, markReady } from "/src/sdk.js";
+    import { createEditor } from "/src/editor.js";
 
     const ctx = await getStoreframeContext();
     const { config, locale, locales, exportId, safezone, pick, rawUrl } = ctx;
+    const editor = createEditor({ config, getLocale: () => locale });
 
     document.documentElement.lang = locale;
     document.getElementById("sf-title").textContent = \`\${pick(config.brand?.name)} · Custom Studio\`;
@@ -190,13 +221,13 @@ const STARTER_CUSTOM_HTML = `<!DOCTYPE html>
           <div class="slot-scaler">
             <article class="board board-panorama">
               <div class="pano-head">
-                <div><h1>\${pick(s.leftHeadline?.line1)} <span>\${pick(s.leftHeadline?.accent)}</span></h1><p>\${pick(s.leftSubhead)}</p></div>
-                <div><h1>\${pick(s.rightHeadline?.line1)} <span>\${pick(s.rightHeadline?.accent)}</span></h1><p>\${pick(s.rightSubhead)}</p></div>
+                <div><h1 data-sf-move="slide:\${s.id}:leftHeadline"><span data-sf-text="slide:\${s.id}:leftHeadline.line1">\${pick(s.leftHeadline?.line1)}</span> <span data-sf-text="slide:\${s.id}:leftHeadline.accent">\${pick(s.leftHeadline?.accent)}</span></h1><p data-sf-move="slide:\${s.id}:leftSubhead" data-sf-text="slide:\${s.id}:leftSubhead">\${pick(s.leftSubhead)}</p></div>
+                <div><h1 data-sf-move="slide:\${s.id}:rightHeadline"><span data-sf-text="slide:\${s.id}:rightHeadline.line1">\${pick(s.rightHeadline?.line1)}</span> <span data-sf-text="slide:\${s.id}:rightHeadline.accent">\${pick(s.rightHeadline?.accent)}</span></h1><p data-sf-move="slide:\${s.id}:rightSubhead" data-sf-text="slide:\${s.id}:rightSubhead">\${pick(s.rightSubhead)}</p></div>
               </div>
               <div class="pano-phones">
-                <img class="raw-shot" src="\${rawUrl(s.leftScreen)}" alt="" />
-                <img class="raw-shot center" src="\${rawUrl(s.bridgeScreen)}" alt="" />
-                <img class="raw-shot" src="\${rawUrl(s.rightScreen)}" alt="" />
+                <img class="raw-shot" data-sf-move="slide:\${s.id}:phoneLeft" src="\${rawUrl(s.leftScreen)}" alt="" />
+                <img class="raw-shot center" data-sf-move="slide:\${s.id}:phoneBridge" src="\${rawUrl(s.bridgeScreen)}" alt="" />
+                <img class="raw-shot" data-sf-move="slide:\${s.id}:phoneRight" src="\${rawUrl(s.rightScreen)}" alt="" />
               </div>
             </article>
           </div>
@@ -205,9 +236,9 @@ const STARTER_CUSTOM_HTML = `<!DOCTYPE html>
       return \`<div class="slot tile" data-export-id="\${s.id}" data-base-w="660">
         <div class="slot-scaler">
           <article class="board board-tile">
-            <h1>\${pick(s.headline?.line1)}<br /><span>\${pick(s.headline?.accent)}</span></h1>
-            <p>\${pick(s.subhead)}</p>
-            <img class="raw-shot" src="\${rawUrl(s.screen)}" alt="" />
+            <h1 data-sf-move="slide:\${s.id}:headline"><span data-sf-text="slide:\${s.id}:headline.line1">\${pick(s.headline?.line1)}</span><br /><span data-sf-text="slide:\${s.id}:headline.accent">\${pick(s.headline?.accent)}</span></h1>
+            <p data-sf-move="slide:\${s.id}:subhead" data-sf-text="slide:\${s.id}:subhead">\${pick(s.subhead)}</p>
+            <img class="raw-shot" data-sf-move="slide:\${s.id}:phone" src="\${rawUrl(s.screen)}" alt="" />
           </article>
         </div>
       </div>\`;
@@ -219,32 +250,34 @@ const STARTER_CUSTOM_HTML = `<!DOCTYPE html>
         <div class="slot wide-16x9" data-export-id="header-16x9" data-base-w="2622">
           <div class="slot-scaler"><article class="board board-header-16x9">
             <div class="safezone-overlay"></div>
-            <div><h1>\${pick(config.header?.wide16x9?.headline?.line1)}</h1><p>\${pick(config.header?.wide16x9?.subhead)}</p></div>
-            <img class="raw-shot" src="\${rawUrl(config.header?.wide16x9?.frontScreen || config.slides[0]?.screen)}" alt="" />
+            <div data-sf-move="header16:copy"><h1 data-sf-text="header.wide16x9.headline.line1">\${pick(config.header?.wide16x9?.headline?.line1)}</h1><p data-sf-text="header.wide16x9.subhead">\${pick(config.header?.wide16x9?.subhead)}</p></div>
+            <img class="raw-shot" data-sf-move="header16:phone" src="\${rawUrl(config.header?.wide16x9?.frontScreen || config.slides[0]?.screen)}" alt="" />
           </article></div>
         </div>
         <div class="slot wide-ultra" data-export-id="header-wide" data-base-w="1920">
           <div class="slot-scaler"><article class="board board-header-wide">
             <div class="safezone-overlay"></div>
-            <div><h1>\${pick(config.header?.wideUltra?.headline?.line1)}</h1><p>\${pick(config.header?.wideUltra?.subhead)}</p></div>
-            <img class="raw-shot" src="\${rawUrl(config.header?.wideUltra?.frontScreen || config.slides[0]?.screen)}" alt="" />
+            <div data-sf-move="headerWide:copy"><h1 data-sf-text="header.wideUltra.headline.line1">\${pick(config.header?.wideUltra?.headline?.line1)}</h1><p data-sf-text="header.wideUltra.subhead">\${pick(config.header?.wideUltra?.subhead)}</p></div>
+            <img class="raw-shot" data-sf-move="headerWide:phone" src="\${rawUrl(config.header?.wideUltra?.frontScreen || config.slides[0]?.screen)}" alt="" />
           </article></div>
         </div>
         <div class="slot wide-16x9" data-export-id="search-16x9" data-base-w="2622">
           <div class="slot-scaler"><article class="board board-search-16x9">
-            <div><h1>\${pick(config.search?.headline?.line1)}</h1><p>\${pick(config.search?.subhead)}</p></div>
-            <img class="raw-shot" src="\${rawUrl(config.search?.screen || config.slides[0]?.screen)}" alt="" />
+            <div data-sf-move="search16:copy"><h1 data-sf-text="search.headline.line1">\${pick(config.search?.headline?.line1)}</h1><p data-sf-text="search.subhead">\${pick(config.search?.subhead)}</p></div>
+            <img class="raw-shot" data-sf-move="search16:phone" src="\${rawUrl(config.search?.screen || config.slides[0]?.screen)}" alt="" />
           </article></div>
         </div>
         <div class="slot wide-3x2" data-export-id="search-3x2" data-base-w="1920">
           <div class="slot-scaler"><article class="board board-search-3x2">
-            <div><h1>\${pick(config.search?.headline?.line1)}</h1><p>\${pick(config.search?.subhead)}</p></div>
-            <img class="raw-shot" src="\${rawUrl(config.search?.screen || config.slides[0]?.screen)}" alt="" />
+            <div data-sf-move="search3x2:copy"><h1 data-sf-text="search.headline.line1">\${pick(config.search?.headline?.line1)}</h1><p data-sf-text="search.subhead">\${pick(config.search?.subhead)}</p></div>
+            <img class="raw-shot" data-sf-move="search3x2:phone" src="\${rawUrl(config.search?.screen || config.slides[0]?.screen)}" alt="" />
           </article></div>
         </div>
       </section>
     \`;
 
+    editor.mount(document.getElementById("sf-edit-slot"));
+    editor.apply(document.getElementById("sf-root"));
     applyExportMode(exportId);
     await markReady();
   </script>

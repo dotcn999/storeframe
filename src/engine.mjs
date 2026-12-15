@@ -5,6 +5,7 @@ import { homedir } from "node:os";
 import { join, relative } from "node:path";
 import { chromium } from "playwright-core";
 import { collectReferencedScreens, loadConfig, resolveRawFile } from "./config.mjs";
+import { applyStructuralEdits } from "./edits.js";
 import { getEntryPath, startStoreframeServer } from "./server.mjs";
 
 function findPlaywrightChromium() {
@@ -152,7 +153,10 @@ export async function renderAll({
   themeOverride = null,
   templateOverride = null,
 }) {
-  const config = await loadConfig(configPath, { templateOverride });
+  // Apply structural edits saved by the visual editor (slide order, screen or
+  // layout overrides, added / removed slides) so CLI renders match the Studio.
+  const loadedConfig = await loadConfig(configPath, { templateOverride });
+  const config = applyStructuralEdits(loadedConfig, loadedConfig.edits);
   const isCustom = Boolean(config._meta.templatePath);
   const entryPath = getEntryPath(config);
   const targetLocales =

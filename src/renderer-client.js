@@ -1,4 +1,5 @@
 import { PRESET_KEYS, resolveThemeTokens, THEME_PRESETS } from "./themes.js";
+import { createEditor } from "./editor.js";
 
 function esc(str) {
   return String(str ?? "")
@@ -18,6 +19,11 @@ function pick(val, locale, fallbackLocale = "en-US") {
   }
   return "";
 }
+
+/** Visual-editor hooks: draggable block id / editable text path. */
+const mv = (id) => ` data-sf-move="${esc(id)}"`;
+const tx = (path, isGlobal = false) =>
+  ` data-sf-text="${esc(path)}"${isGlobal ? ' data-sf-scope="global"' : ""}`;
 
 function applyTheme(presetName, customTokens = {}) {
   const { tokens } = resolveThemeTokens(presetName, customTokens);
@@ -39,8 +45,10 @@ function brandMarkHtml(config, sizePx = 42) {
   </svg>`;
 }
 
-function phoneBezel(screenSrc, cls, lightFrame = false) {
-  return `<div class="phone ${lightFrame ? "light-frame " : ""}${cls}">
+function phoneBezel(screenSrc, cls, lightFrame = false, moveId = "") {
+  return `<div class="phone ${lightFrame ? "light-frame " : ""}${cls}"${
+    moveId ? mv(moveId) : ""
+  }>
     <div class="phone-inner">
       <div class="dynamic-island"></div>
       <img src="${esc(screenSrc)}" alt="" />
@@ -56,6 +64,12 @@ function rawSrc(locale, filename) {
 function renderSlide(slide, locale, fallbackLocale) {
   const t = (v) => esc(pick(v, locale, fallbackLocale));
   const arc = slide.archetype;
+  const sid = slide.id;
+  const MID = (part) => `slide:${sid}:${part}`;
+  // Text paths key off the stable slide id (not its array index) so overrides
+  // survive reordering / duplicating / deleting slides in the Studio.
+  const TP = (suffix) => `slides.${sid}.${suffix}`;
+  const head = slide.headline || {};
 
   if (arc === "hero-popout") {
     const card = slide.popoutCard || {};
@@ -64,25 +78,25 @@ function renderSlide(slide, locale, fallbackLocale) {
         <article class="artboard tile-01">
           <div class="grain"></div>
           <div class="tile-head">
-            <h1 class="tile-h1">
-              <span>${t(slide.headline?.line1)}</span><br />
-              <span class="hl-accent">${t(slide.headline?.accent)}</span>
+            <h1 class="tile-h1"${mv(MID("headline"))}>
+              <span${tx(TP("headline.line1"))}>${t(head.line1)}</span><br />
+              <span class="hl-accent"${tx(TP("headline.accent"))}>${t(head.accent)}</span>
             </h1>
-            <p class="tile-sub">${t(slide.subhead)}</p>
+            <p class="tile-sub"${mv(MID("subhead"))}${tx(TP("subhead"))}>${t(slide.subhead)}</p>
           </div>
           <div class="t1-stage">
-            <div class="popout-card t1-popout">
+            <div class="popout-card t1-popout"${mv(MID("card"))}>
               <div class="popout-top">
-                <span class="popout-lbl">${t(card.label)}</span>
-                <span class="popout-delta">${t(card.badge)}</span>
+                <span class="popout-lbl"${tx(TP("popoutCard.label"))}>${t(card.label)}</span>
+                <span class="popout-delta"${tx(TP("popoutCard.badge"))}>${t(card.badge)}</span>
               </div>
-              <div class="popout-val">${t(card.value)}</div>
+              <div class="popout-val"${tx(TP("popoutCard.value"))}>${t(card.value)}</div>
               <div class="popout-meta">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M8.5 12.5l2.5 2.5 5-5"/></svg>
-                <span>${t(card.meta)}</span>
+                <span${tx(TP("popoutCard.meta"))}>${t(card.meta)}</span>
               </div>
             </div>
-            ${phoneBezel(rawSrc(locale, slide.screen), "t1-phone", Boolean(slide.lightFrame))}
+            ${phoneBezel(rawSrc(locale, slide.screen), "t1-phone", Boolean(slide.lightFrame), MID("phone"))}
           </div>
         </article>
       </div>
@@ -97,32 +111,32 @@ function renderSlide(slide, locale, fallbackLocale) {
       <div class="slot-scaler">
         <article class="artboard tile-02">
           <div class="grain"></div>
-          <div class="t2-bg-num">${t(slide.bgNum || "365")}</div>
+          <div class="t2-bg-num"${mv(MID("bgNum"))}${tx(TP("bgNum"), true)}>${t(slide.bgNum || "365")}</div>
           <div class="tile-head">
-            <h1 class="tile-h1">
-              <span>${t(slide.headline?.line1)}</span><br />
-              <span class="hl-champagne serif-italic" style="font-size:84px;">${t(slide.headline?.accent)}</span>
+            <h1 class="tile-h1"${mv(MID("headline"))}>
+              <span${tx(TP("headline.line1"))}>${t(head.line1)}</span><br />
+              <span class="hl-champagne serif-italic" style="font-size:84px;"${tx(TP("headline.accent"))}>${t(head.accent)}</span>
             </h1>
-            <p class="tile-sub">${t(slide.subhead)}</p>
+            <p class="tile-sub"${mv(MID("subhead"))}${tx(TP("subhead"))}>${t(slide.subhead)}</p>
           </div>
           <div class="t2-stage">
-            ${p1.title ? `<div class="t2-pill t2-pill-1">
+            ${p1.title ? `<div class="t2-pill t2-pill-1"${mv(MID("pill0"))}>
               <div class="t2-pill-icon" style="background:rgba(var(--accent-rgb),0.14);color:var(--accent);">
                 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
               </div>
               <div>
-                <div class="t2-pill-t">${t(p1.title)}</div>
-                <div class="t2-pill-m">${t(p1.meta)}</div>
+                <div class="t2-pill-t"${tx(TP("pills[0].title"))}>${t(p1.title)}</div>
+                <div class="t2-pill-m"${tx(TP("pills[0].meta"))}>${t(p1.meta)}</div>
               </div>
             </div>` : ""}
-            ${phoneBezel(rawSrc(locale, slide.screen), "t2-phone", slide.lightFrame !== false)}
-            ${p2.title ? `<div class="t2-pill t2-pill-2">
+            ${phoneBezel(rawSrc(locale, slide.screen), "t2-phone", slide.lightFrame !== false, MID("phone"))}
+            ${p2.title ? `<div class="t2-pill t2-pill-2"${mv(MID("pill1"))}>
               <div class="t2-pill-icon" style="background:rgba(var(--sage-rgb),0.18);color:var(--sage);">
                 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
               </div>
               <div>
-                <div class="t2-pill-t">${t(p2.title)}</div>
-                <div class="t2-pill-m">${t(p2.meta)}</div>
+                <div class="t2-pill-t"${tx(TP("pills[1].title"))}>${t(p2.title)}</div>
+                <div class="t2-pill-m"${tx(TP("pills[1].meta"))}>${t(p2.meta)}</div>
               </div>
             </div>` : ""}
           </div>
@@ -141,26 +155,26 @@ function renderSlide(slide, locale, fallbackLocale) {
             <circle cx="660" cy="980" r="320" stroke="var(--champagne)" stroke-width="2" stroke-opacity="0.35" />
           </svg>
           <div class="pano-col left">
-            <h1 class="tile-h1">
-              <span>${t(slide.leftHeadline?.line1)}</span><br />
-              <span class="hl-accent">${t(slide.leftHeadline?.accent)}</span>
+            <h1 class="tile-h1"${mv(MID("leftHeadline"))}>
+              <span${tx(TP("leftHeadline.line1"))}>${t(slide.leftHeadline?.line1)}</span><br />
+              <span class="hl-accent"${tx(TP("leftHeadline.accent"))}>${t(slide.leftHeadline?.accent)}</span>
             </h1>
-            <p class="tile-sub">${t(slide.leftSubhead)}</p>
+            <p class="tile-sub"${mv(MID("leftSubhead"))}${tx(TP("leftSubhead"))}>${t(slide.leftSubhead)}</p>
           </div>
           <div class="pano-col right">
-            <h1 class="tile-h1">
-              <span>${t(slide.rightHeadline?.line1)}</span><br />
-              <span class="hl-accent">${t(slide.rightHeadline?.accent)}</span>
+            <h1 class="tile-h1"${mv(MID("rightHeadline"))}>
+              <span${tx(TP("rightHeadline.line1"))}>${t(slide.rightHeadline?.line1)}</span><br />
+              <span class="hl-accent"${tx(TP("rightHeadline.accent"))}>${t(slide.rightHeadline?.accent)}</span>
             </h1>
-            <p class="tile-sub">${t(slide.rightSubhead)}</p>
+            <p class="tile-sub"${mv(MID("rightSubhead"))}${tx(TP("rightSubhead"))}>${t(slide.rightSubhead)}</p>
           </div>
-          ${slide.bridgeChip ? `<div class="pano-bridge-chip">
+          ${slide.bridgeChip ? `<div class="pano-bridge-chip"${mv(MID("chip"))}>
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2.6" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
-            <span>${t(slide.bridgeChip)}</span>
+            <span${tx(TP("bridgeChip"))}>${t(slide.bridgeChip)}</span>
           </div>` : ""}
-          ${phoneBezel(rawSrc(locale, slide.leftScreen), "pano-phone-left", false)}
-          ${phoneBezel(rawSrc(locale, slide.bridgeScreen), "pano-phone-bridge", true)}
-          ${phoneBezel(rawSrc(locale, slide.rightScreen), "pano-phone-right", false)}
+          ${phoneBezel(rawSrc(locale, slide.leftScreen), "pano-phone-left", false, MID("phoneLeft"))}
+          ${phoneBezel(rawSrc(locale, slide.bridgeScreen), "pano-phone-bridge", true, MID("phoneBridge"))}
+          ${phoneBezel(rawSrc(locale, slide.rightScreen), "pano-phone-right", false, MID("phoneRight"))}
         </article>
       </div>
     </div>`;
@@ -175,30 +189,30 @@ function renderSlide(slide, locale, fallbackLocale) {
         <article class="artboard tile-05">
           <div class="grain"></div>
           <div class="tile-head">
-            <h1 class="tile-h1">
-              <span>${t(slide.headline?.line1)}</span><br />
-              <span class="hl-sage">${t(slide.headline?.accent)}</span>
+            <h1 class="tile-h1"${mv(MID("headline"))}>
+              <span${tx(TP("headline.line1"))}>${t(head.line1)}</span><br />
+              <span class="hl-sage"${tx(TP("headline.accent"))}>${t(head.accent)}</span>
             </h1>
-            <p class="tile-sub">${t(slide.subhead)}</p>
+            <p class="tile-sub"${mv(MID("subhead"))}${tx(TP("subhead"))}>${t(slide.subhead)}</p>
           </div>
           <div class="t5-stage">
-            <div class="ios-widget widget-countdown">
-              <div class="w-kicker">${t(w1.label)}</div>
-              <div style="font-size:24px;font-weight:800;margin-block-end:12px;">${t(w1.title)}</div>
+            <div class="ios-widget widget-countdown"${mv(MID("widgetTop"))}>
+              <div class="w-kicker"${tx(TP("widgetTop.label"))}>${t(w1.label)}</div>
+              <div style="font-size:24px;font-weight:800;margin-block-end:12px;"${tx(TP("widgetTop.title"))}>${t(w1.title)}</div>
               <div class="w-row">
-                <span class="w-big hl-accent">${t(w1.highlight)}</span>
-                <span style="font-size:24px;font-weight:800;">${t(w1.trailing)}</span>
+                <span class="w-big hl-accent"${tx(TP("widgetTop.highlight"))}>${t(w1.highlight)}</span>
+                <span style="font-size:24px;font-weight:800;"${tx(TP("widgetTop.trailing"))}>${t(w1.trailing)}</span>
               </div>
             </div>
-            <div class="ios-widget widget-budget">
-              <div class="w-kicker">${t(w2.label)}</div>
-              <div class="w-big hl-sage">${t(w2.value)}</div>
+            <div class="ios-widget widget-budget"${mv(MID("widgetBottom"))}>
+              <div class="w-kicker"${tx(TP("widgetBottom.label"))}>${t(w2.label)}</div>
+              <div class="w-big hl-sage"${tx(TP("widgetBottom.value"))}>${t(w2.value)}</div>
               <div style="margin-block-start:12px;height:10px;border-radius:999px;background:rgba(255,255,255,0.12);overflow:clip;">
                 <div style="width:${pct}%;height:100%;background:var(--sage-light);border-radius:999px;"></div>
               </div>
-              <div style="margin-block-start:10px;font-size:17px;opacity:0.75;font-weight:600;">${t(w2.sub)}</div>
+              <div style="margin-block-start:10px;font-size:17px;opacity:0.75;font-weight:600;"${tx(TP("widgetBottom.sub"))}>${t(w2.sub)}</div>
             </div>
-            ${phoneBezel(rawSrc(locale, slide.screen), "t5-phone", slide.lightFrame !== false)}
+            ${phoneBezel(rawSrc(locale, slide.screen), "t5-phone", slide.lightFrame !== false, MID("phone"))}
           </div>
         </article>
       </div>
@@ -211,14 +225,14 @@ function renderSlide(slide, locale, fallbackLocale) {
       <article class="artboard tile-clean-tilt">
         <div class="grain"></div>
         <div class="tile-head">
-          <h1 class="tile-h1">
-            <span>${t(slide.headline?.line1)}</span><br />
-            <span class="hl-accent">${t(slide.headline?.accent)}</span>
+          <h1 class="tile-h1"${mv(MID("headline"))}>
+            <span${tx(TP("headline.line1"))}>${t(head.line1)}</span><br />
+            <span class="hl-accent"${tx(TP("headline.accent"))}>${t(head.accent)}</span>
           </h1>
-          <p class="tile-sub">${t(slide.subhead)}</p>
+          <p class="tile-sub"${mv(MID("subhead"))}${tx(TP("subhead"))}>${t(slide.subhead)}</p>
         </div>
         <div class="t-clean-stage">
-          ${phoneBezel(rawSrc(locale, slide.screen), "t-clean-phone", Boolean(slide.lightFrame))}
+          ${phoneBezel(rawSrc(locale, slide.screen), "t-clean-phone", Boolean(slide.lightFrame), MID("phone"))}
         </div>
       </article>
     </div>
@@ -246,26 +260,26 @@ function renderHeaders(config, locale, fallbackLocale) {
               </div>
             </div>
             <div class="header-copy">
-              <div class="brand-lockup">
+              <div class="brand-lockup"${mv("header16:brand")}>
                 <div class="brand-mark">${brandMarkHtml(config, 42)}</div>
-                <span class="brand-name">${brandName}</span>
+                <span class="brand-name"${tx("brand.name")}>${brandName}</span>
               </div>
-              <h1 class="header-h1">
-                <span>${t(w16.headline?.line1)}</span><br />
-                <span class="hl-champagne">${t(w16.headline?.accent)}</span>
+              <h1 class="header-h1"${mv("header16:headline")}>
+                <span${tx("header.wide16x9.headline.line1")}>${t(w16.headline?.line1)}</span><br />
+                <span class="hl-champagne"${tx("header.wide16x9.headline.accent")}>${t(w16.headline?.accent)}</span>
               </h1>
-              <p class="header-sub">${t(w16.subhead)}</p>
+              <p class="header-sub"${mv("header16:subhead")}${tx("header.wide16x9.subhead")}>${t(w16.subhead)}</p>
             </div>
             <div class="header-visual">
-              ${phoneBezel(rawSrc(locale, w16.backScreen), "h-phone-back", true)}
-              ${phoneBezel(rawSrc(locale, w16.frontScreen), "h-phone-front", false)}
-              ${w16.kpiCard ? `<div class="h-kpi-card">
-                <div style="font-size:25px;font-weight:700;color:var(--ink-muted);">${t(w16.kpiCard.tag)}</div>
+              ${phoneBezel(rawSrc(locale, w16.backScreen), "h-phone-back", true, "header16:phoneBack")}
+              ${phoneBezel(rawSrc(locale, w16.frontScreen), "h-phone-front", false, "header16:phoneFront")}
+              ${w16.kpiCard ? `<div class="h-kpi-card"${mv("header16:kpiCard")}>
+                <div style="font-size:25px;font-weight:700;color:var(--ink-muted);"${tx("header.wide16x9.kpiCard.tag")}>${t(w16.kpiCard.tag)}</div>
                 <div style="display:flex;align-items:baseline;gap:12px;margin-block:8px 10px;">
-                  <span style="font-size:86px;font-weight:800;letter-spacing:-0.04em;">${t(w16.kpiCard.value)}</span>
-                  <span style="font-size:30px;font-weight:700;color:var(--sage);">${t(w16.kpiCard.unit)}</span>
+                  <span style="font-size:86px;font-weight:800;letter-spacing:-0.04em;"${tx("header.wide16x9.kpiCard.value")}>${t(w16.kpiCard.value)}</span>
+                  <span style="font-size:30px;font-weight:700;color:var(--sage);"${tx("header.wide16x9.kpiCard.unit")}>${t(w16.kpiCard.unit)}</span>
                 </div>
-                <div style="font-size:24px;font-weight:600;color:var(--accent);">${t(w16.kpiCard.sub)}</div>
+                <div style="font-size:24px;font-weight:600;color:var(--accent);"${tx("header.wide16x9.kpiCard.sub")}>${t(w16.kpiCard.sub)}</div>
               </div>` : ""}
             </div>
           </article>
@@ -282,19 +296,19 @@ function renderHeaders(config, locale, fallbackLocale) {
               </div>
             </div>
             <div class="header-copy">
-              <div class="brand-lockup" style="margin-block-end:26px;">
+              <div class="brand-lockup" style="margin-block-end:26px;"${mv("headerWide:brand")}>
                 <div class="brand-mark" style="inline-size:58px;block-size:58px;border-radius:16px;">${brandMarkHtml(config, 32)}</div>
-                <span class="brand-name" style="font-size:30px;">${brandName}</span>
+                <span class="brand-name" style="font-size:30px;"${tx("brand.name")}>${brandName}</span>
               </div>
-              <h1 class="header-h1">
-                <span>${t(wu.headline?.line1)}</span><br />
-                <span class="hl-champagne">${t(wu.headline?.accent)}</span>
+              <h1 class="header-h1"${mv("headerWide:headline")}>
+                <span${tx("header.wideUltra.headline.line1")}>${t(wu.headline?.line1)}</span><br />
+                <span class="hl-champagne"${tx("header.wideUltra.headline.accent")}>${t(wu.headline?.accent)}</span>
               </h1>
-              <p class="header-sub">${t(wu.subhead)}</p>
+              <p class="header-sub"${mv("headerWide:subhead")}${tx("header.wideUltra.subhead")}>${t(wu.subhead)}</p>
             </div>
             <div class="hw-visual">
-              ${phoneBezel(rawSrc(locale, wu.backScreen), "hw-phone-2", true)}
-              ${phoneBezel(rawSrc(locale, wu.frontScreen), "hw-phone-1", false)}
+              ${phoneBezel(rawSrc(locale, wu.backScreen), "hw-phone-2", true, "headerWide:phoneBack")}
+              ${phoneBezel(rawSrc(locale, wu.frontScreen), "hw-phone-1", false, "headerWide:phoneFront")}
             </div>
           </article>
         </div>
@@ -330,21 +344,21 @@ function renderSearch(config, locale, fallbackLocale) {
             <article class="artboard search-16x9">
               <div class="grain"></div>
               <div class="header-copy">
-                <h1 class="search-h1">
-                  <span>${t(s.headline?.line1)}</span><br />
-                  <span class="hl-accent">${t(s.headline?.accent)}</span>
+                <h1 class="search-h1"${mv("search16:headline")}>
+                  <span${tx("search.headline.line1")}>${t(s.headline?.line1)}</span><br />
+                  <span class="hl-accent"${tx("search.headline.accent")}>${t(s.headline?.accent)}</span>
                 </h1>
-                <p class="search-sub">${t(s.subhead)}</p>
-                ${pop ? `<div class="search-card-pop">
+                <p class="search-sub"${mv("search16:subhead")}${tx("search.subhead")}>${t(s.subhead)}</p>
+                ${pop ? `<div class="search-card-pop"${mv("search16:popCard")}>
                   <div>
-                    <div style="font-size:26px;color:rgba(246,243,236,0.68);font-weight:600;">${t(pop.label)}</div>
-                    <div style="font-size:74px;font-weight:800;letter-spacing:-0.04em;margin-block-start:4px;">${t(pop.value)}</div>
+                    <div style="font-size:26px;color:rgba(246,243,236,0.68);font-weight:600;"${tx("search.popCard.label")}>${t(pop.label)}</div>
+                    <div style="font-size:74px;font-weight:800;letter-spacing:-0.04em;margin-block-start:4px;"${tx("search.popCard.value")}>${t(pop.value)}</div>
                   </div>
-                  <div style="padding:14px 26px;border-radius:999px;background:rgba(26,127,90,0.28);color:#77ebb9;font-size:28px;font-weight:800;">${t(pop.delta)}</div>
+                  <div style="padding:14px 26px;border-radius:999px;background:rgba(26,127,90,0.28);color:#77ebb9;font-size:28px;font-weight:800;"${tx("search.popCard.delta")}>${t(pop.delta)}</div>
                 </div>` : ""}
               </div>
               <div class="search-visual">
-                ${phoneBezel(rawSrc(locale, s.screen), "search-phone-main", false)}
+                ${phoneBezel(rawSrc(locale, s.screen), "search-phone-main", false, "search16:phone")}
               </div>
             </article>
           </div>
@@ -365,21 +379,21 @@ function renderSearch(config, locale, fallbackLocale) {
             <article class="artboard search-3x2">
               <div class="grain"></div>
               <div class="header-copy">
-                <h1 class="search-h1">
-                  <span>${t(s.headline?.line1)}</span><br />
-                  <span class="hl-accent">${t(s.headline?.accent)}</span>
+                <h1 class="search-h1"${mv("search3x2:headline")}>
+                  <span${tx("search.headline.line1")}>${t(s.headline?.line1)}</span><br />
+                  <span class="hl-accent"${tx("search.headline.accent")}>${t(s.headline?.accent)}</span>
                 </h1>
-                <p class="search-sub">${t(s.subhead)}</p>
-                ${pop ? `<div class="search-card-pop">
+                <p class="search-sub"${mv("search3x2:subhead")}${tx("search.subhead")}>${t(s.subhead)}</p>
+                ${pop ? `<div class="search-card-pop"${mv("search3x2:popCard")}>
                   <div>
-                    <div style="font-size:22px;color:rgba(246,243,236,0.68);font-weight:600;">${t(pop.label)}</div>
-                    <div style="font-size:60px;font-weight:800;letter-spacing:-0.04em;margin-block-start:4px;">${t(pop.value)}</div>
+                    <div style="font-size:22px;color:rgba(246,243,236,0.68);font-weight:600;"${tx("search.popCard.label")}>${t(pop.label)}</div>
+                    <div style="font-size:60px;font-weight:800;letter-spacing:-0.04em;margin-block-start:4px;"${tx("search.popCard.value")}>${t(pop.value)}</div>
                   </div>
-                  <div style="padding:12px 22px;border-radius:999px;background:rgba(26,127,90,0.28);color:#77ebb9;font-size:24px;font-weight:800;">${t(pop.delta)}</div>
+                  <div style="padding:12px 22px;border-radius:999px;background:rgba(26,127,90,0.28);color:#77ebb9;font-size:24px;font-weight:800;"${tx("search.popCard.delta")}>${t(pop.delta)}</div>
                 </div>` : ""}
               </div>
               <div class="search-visual">
-                ${phoneBezel(rawSrc(locale, s.screen), "search-phone-main", false)}
+                ${phoneBezel(rawSrc(locale, s.screen), "search-phone-main", false, "search3x2:phone")}
               </div>
             </article>
           </div>
@@ -428,6 +442,18 @@ async function init() {
 
   let currentPreset = params.get("theme") || config.theme?.preset || "editorial-warm";
 
+  const editor = createEditor({
+    config,
+    getLocale: () => currentLocale,
+    onRerender: () => renderApp(),
+    onLocaleChange: (loc) => {
+      if (!locales.includes(loc) || loc === currentLocale) return;
+      currentLocale = loc;
+      renderApp();
+      requestAnimationFrame(scaleStudioSlots);
+    },
+  });
+
   function renderApp() {
     document.documentElement.lang = currentLocale;
     applyTheme(currentPreset, config.theme?.tokens);
@@ -457,7 +483,8 @@ async function init() {
         </section>`
       : "";
 
-    document.getElementById("studio-main").innerHTML =
+    const main = document.getElementById("studio-main");
+    main.innerHTML =
       screenshotsSection +
       renderHeaders(config, currentLocale, fallbackLocale) +
       renderSearch(config, currentLocale, fallbackLocale);
@@ -486,6 +513,7 @@ async function init() {
       <button class="ctrl-btn ${
         document.body.classList.contains("show-safezones") ? "active" : ""
       }" id="btn-safe">${isZh ? "显示安全区" : "Show Safe Zones"}</button>
+      <span id="sf-edit-slot"></span>
     `;
 
     controls.querySelectorAll("[data-locale]").forEach((btn) => {
@@ -505,6 +533,14 @@ async function init() {
       document.body.classList.toggle("show-safezones");
       e.currentTarget.classList.toggle("active");
     });
+
+    if (!exportId) {
+      editor.mount(document.getElementById("sf-edit-slot"));
+    }
+
+    // Apply persisted drag offsets + text overrides to the freshly rendered DOM.
+    editor.apply(main);
+    editor.refresh();
 
     if (exportId) {
       document.body.classList.add("export-mode");

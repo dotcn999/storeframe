@@ -69,7 +69,7 @@ storeframe init --from-goldie goldie/out/raw/iphone-6.9 --custom
 # 4. Render all configured locales
 storeframe render --config storeframe/storeframe.config.json --locale all
 
-# 5. Open interactive Studio (live locale switcher, preset preview, Header safe-zone overlay)
+# 5. Open interactive Studio (live locale switcher, preset preview, Header safe-zone overlay, visual drag editing)
 storeframe preview --config storeframe/storeframe.config.json
 ```
 
@@ -77,6 +77,36 @@ Useful flags:
 - Render a single slot: `--only screenshots`, `--only header`, or `--only search`
 - Try another built-in preset: `--theme cobalt-studio`
 - Override template path: `--template ./my-style.html`
+
+### Visual Editing (Studio Side Panel)
+
+In Studio, click **Edit visually** (`可视化编辑`) to open the drag layer and the Studio side panel:
+
+**Canvas**
+- **Drag** any phone, headline, card, pill, widget, or badge to move it (offsets stored in artboard pixels, so exports match the preview).
+- Selected blocks show a **frame aligned to the element**: drag the **corner handles** to scale proportionally (opposite corner stays anchored; hold `Alt` to scale from center, `Shift` snaps to 5% steps), and drag the **round handle above the top edge** to rotate directly (0.1° precision, hold `Shift` to snap to 15°). A live readout next to the pointer shows the angle / scale; press `Esc` mid-drag to cancel.
+- **Double-click** any text to edit inline; `Enter` commits, `Esc` cancels. Overrides are stored per locale.
+- **Arrow keys** nudge the selected block by 1px (`Shift` = 10px); `Esc` deselects. `⌘/Ctrl+Z` and `⇧⌘/Ctrl+Z` undo/redo.
+
+**Pages panel**
+- Reorder slides by dragging the handle or using ↑/↓, and **duplicate / delete** slides.
+- Switch each slide's **layout** (`archetype` for built-in, `variant` for custom templates; panorama slides stay fixed).
+- Change each slide's **screen** by clicking thumbnails listed from `rawDir`.
+- Edit all copy fields of the active slide in the sidebar (synced with inline editing).
+
+**Element panel**
+- Numeric **X / Y / rotate / scale** controls for the selected block, plus **Reset element**. Drag the X / Y / rotate / scale labels horizontally to **scrub** values (`Shift` = 10× speed, `Alt` = 0.1×); the inputs stay in sync.
+
+**Design panel**
+- Built-in template: 4 **theme preset** swatches, color pickers for accent / champagne / sage / canvas / ink tokens, and font stack presets.
+- Custom templates: color pickers and font choices declared through the optional `editor` block in `storeframe.config.json`.
+
+**Export panel**
+- Pick the current locale or all locales and click **导出截图** (`Export`) to run the same renderer from Studio, with a live log and output path.
+
+**Reset / history**: footer **重置全部** clears every override (undoable); save status is shown next to it, and failed saves can be retried in place.
+
+All edits are saved automatically to `storeframe.config.json` under `edits` (`elements` transforms, `text` per-locale copy, `slides` order/overrides/added/removed, `design` preset + CSS variable overrides), and `storeframe render` applies them automatically. Custom templates opt in by importing `/src/editor.js`, marking draggable blocks with `data-sf-move="<id>"` and editable text leaves with `data-sf-text="<path>"`, and optionally passing an `onRerender` callback so structural edits re-render without a page reload — see `storeframe init --custom` and `skills/storeframe/references/config-schema.md`.
 
 ## Output & App Store Connect Mapping
 

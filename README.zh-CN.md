@@ -77,7 +77,7 @@ storeframe init --from-goldie goldie/out/raw/iphone-6.9 --custom
 # 4. 渲染配置文件中的所有语言版本
 storeframe render --config storeframe/storeframe.config.json --locale all
 
-# 5. 启动本地交互预览台（支持切换语言、实时预览主题、开关 Header 安全区辅助线）
+# 5. 启动本地交互预览台（切换语言、实时预览主题、开关安全区辅助线、可视化拖拽编辑）
 storeframe preview --config storeframe/storeframe.config.json
 ```
 
@@ -85,6 +85,36 @@ storeframe preview --config storeframe/storeframe.config.json
 - 仅重跑某一栏：`--only screenshots`、`--only header` 或 `--only search`
 - 临时切换内置主题：`--theme cobalt-studio`
 - 临时指定外部模板：`--template ./my-style.html`
+
+### 可视化编辑（Studio 侧边面板）
+
+在 Studio 中点击 **可视化编辑** 即可开启拖拽层与右侧 Studio 面板：
+
+**画布**
+- **拖动**画板里的手机、标题、卡片、胶囊标签、小组件或角标即可调整位置（按画板原始像素记录，预览与导出结果一致）。
+- 选中元素后显示与元素同角度的**变换框**：拖动**四角控制点**等比缩放（默认以对角为锚点，按住 `Alt` 从中心缩放，`Shift` 吸附 5%），拖动**顶部圆形手柄**直接旋转（默认 0.1° 精度，按住 `Shift` 吸附 15°），拖动时在指针旁实时显示角度 / 缩放读数；旋转/缩放过程中按 `Esc` 取消。
+- **双击**任意文字可直接修改；`Enter` 确认，`Esc` 取消。文案覆盖按语言分别保存。
+- 选中后用**方向键**微调 1px（按住 `Shift` 为 10px），`Esc` 取消选中；`⌘/Ctrl+Z` 撤销、`⇧⌘/Ctrl+Z` 重做。
+
+**卡片 Pages**
+- 拖拽手柄或 ↑/↓ **排序**卡片，支持**复制**与**删除**。
+- 切换单张卡片的**版式**（内置模板切 `archetype`，自定义模板切 `variant`；双屏拼图保持固定）。
+- 通过 `rawDir` 缩略图**更换截图**（主屏 / 左屏 / 右屏 / 桥接屏）。
+- 在侧栏直接编辑当前卡片的**全部文案字段**，与画布内联编辑实时同步。
+
+**选中元素 Element**
+- 精确调整 **X / Y / 旋转 / 缩放**，以及**重置该元素**；按住 X / Y / 旋转 / 缩放 标签左右拖动即可**滑动微调**（`Shift` 10 倍速、`Alt` 0.1 倍速），输入框同步实时更新。
+
+**外观 Design**
+- 内置模板：4 个**主题预设**色块、强调色 / 香槟色 / 鼠尾草绿 / 画布 / 正文等 token 取色器、字体预设。
+- 自定义模板：通过 `storeframe.config.json` 的可选 `editor` 配置声明取色器与字体选项。
+
+**导出 Export**
+- 选择当前语言或全部语言，点击 **导出截图** 即可在 Studio 内直接跑完整渲染，显示实时日志与输出目录。
+
+**重置与历史**：底部 **重置全部** 可清除所有覆盖（可撤销）；旁边显示保存状态，保存失败可点击重试。
+
+所有修改自动写回 `storeframe.config.json` 的 `edits` 字段（`elements` 变换、`text` 分语言文案、`slides` 排序/覆盖/新增/删除、`design` 预设与 CSS 变量覆盖），之后执行 `storeframe render` 会自动应用相同结果。自定义模板只需引入 `/src/editor.js`、给可拖拽块加 `data-sf-move="<id>"`、给可编辑文字叶子加 `data-sf-text="<path>"`，并可传 `onRerender` 回调让结构性编辑免刷新重渲染（`storeframe init --custom` 生成的模板已内置示例，详见 `skills/storeframe/references/config-schema.md`）。
 
 ---
 
