@@ -12,7 +12,7 @@
  *       "added": [ { "id": "hero-copy", ...full slide object... } ],
  *       "removed": ["old-slide"]
  *     },
- *     "design": { "preset": "nordic-mint", "vars": { "--accent": "#157a5e" } }
+ *     "design": { "preset": "nordic-mint", "vars": { "--accent": "#157a5e" }, "frame": "17-pro-blue" }
  *   }
  *
  * `elements` offsets are in unscaled artboard pixels keyed by `data-sf-move`.
@@ -39,7 +39,7 @@ export function normalizeEdits(input) {
   const elements = {};
   const text = {};
   const slides = { order: [], overrides: {}, added: [], removed: [] };
-  const design = { preset: "", vars: {} };
+  const design = { preset: "", vars: {}, frame: "" };
 
   if (!isPlainObject(input)) return { elements, text, slides, design };
 
@@ -109,6 +109,9 @@ export function normalizeEdits(input) {
   /* ---------- global design overrides ---------- */
   const rawDesign = isPlainObject(input.design) ? input.design : {};
   if (typeof rawDesign.preset === "string") design.preset = rawDesign.preset;
+  if (typeof rawDesign.frame === "string" && rawDesign.frame.trim()) {
+    design.frame = rawDesign.frame.trim();
+  }
   if (isPlainObject(rawDesign.vars)) {
     for (const [name, value] of Object.entries(rawDesign.vars)) {
       if (typeof name === "string" && name.startsWith("--") && typeof value === "string" && value) {
@@ -134,6 +137,7 @@ export function serializeEdits(input) {
   if (Object.keys(slides).length > 0) out.slides = slides;
   const design = {};
   if (n.design.preset) design.preset = n.design.preset;
+  if (n.design.frame) design.frame = n.design.frame;
   if (Object.keys(n.design.vars).length > 0) design.vars = n.design.vars;
   if (Object.keys(design).length > 0) out.design = design;
   return out;

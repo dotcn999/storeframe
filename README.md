@@ -98,15 +98,16 @@ In Studio, click **Edit visually** (`可视化编辑`) to open the drag layer an
 - Numeric **X / Y / rotate / scale** controls for the selected block, plus **Reset element**. Drag the X / Y / rotate / scale labels horizontally to **scrub** values (`Shift` = 10× speed, `Alt` = 0.1×); the inputs stay in sync.
 
 **Design panel**
+- **Device frame**: switch real iPhone 17 Pro bezel art between Silver (`17-pro-silver`), Deep Blue (`17-pro-blue`), Cosmic Orange (`17-pro-orange`) and Screen only (`none`). The bezel PNGs in `assets/frames/` have a transparent screen cutout and Dynamic Island, so screenshots composite behind them automatically. Default is `17-pro-silver`; set top-level `"frame": "17-pro-blue"` to change the default. The choice is stored in `edits.design.frame`.
 - Built-in template: 4 **theme preset** swatches, color pickers for accent / champagne / sage / canvas / ink tokens, and font stack presets.
-- Custom templates: color pickers and font choices declared through the optional `editor` block in `storeframe.config.json`.
+- Custom templates: color pickers and font choices declared through the optional `editor` block in `storeframe.config.json`; add `"editor": { "frames": true }` to reuse the bundled device frames.
 
 **Export panel**
 - Pick the current locale or all locales and click **导出截图** (`Export`) to run the same renderer from Studio, with a live log and output path.
 
 **Reset / history**: footer **重置全部** clears every override (undoable); save status is shown next to it, and failed saves can be retried in place.
 
-All edits are saved automatically to `storeframe.config.json` under `edits` (`elements` transforms, `text` per-locale copy, `slides` order/overrides/added/removed, `design` preset + CSS variable overrides), and `storeframe render` applies them automatically. Custom templates opt in by importing `/src/editor.js`, marking draggable blocks with `data-sf-move="<id>"` and editable text leaves with `data-sf-text="<path>"`, and optionally passing an `onRerender` callback so structural edits re-render without a page reload — see `storeframe init --custom` and `skills/storeframe/references/config-schema.md`.
+All edits are saved automatically to `storeframe.config.json` under `edits` (`elements` transforms, `text` per-locale copy, `slides` order/overrides/added/removed, `design` preset + device frame + CSS variable overrides), and `storeframe render` applies them automatically. Custom templates opt in by importing `/src/editor.js`, marking draggable blocks with `data-sf-move="<id>"` and editable text leaves with `data-sf-text="<path>"`, and optionally passing an `onRerender` callback so structural edits re-render without a page reload; to use the device frames, also link `/src/frames.css` and mark phone hosts with `data-sf-device` / `data-sf-device-screen` — see `storeframe init --custom` and `skills/storeframe/references/config-schema.md`.
 
 ## Output & App Store Connect Mapping
 

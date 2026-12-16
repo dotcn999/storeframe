@@ -1,0 +1,136 @@
+/*
+ * Shared device-frame art for Storeframe templates.
+ *
+ * Contract (opt-in by linking <link rel="stylesheet" href="/src/frames.css">):
+ *   <html data-sf-frame="<variant>">       set by the editor from edits.design.frame
+ *   [data-sf-device]                       phone host (keeps the template's own
+ *                                          position / width / rotation classes)
+ *   [data-sf-device-screen]                element that clips the screenshot
+ *   [data-sf-device-chrome]                optional decorative bezel wrapper that
+ *                                          should disappear when art is applied
+ *
+ * Geometry comes from assets/frames/*.png (606 × 1252 bezel, transparent
+ * screen cutout at 24,21 / 557 × 1210 with 82px radius).
+ */
+
+html[data-sf-frame="17-pro-silver"] {
+  --sf-frame-image: url("/assets/frames/17-pro-silver.png");
+}
+html[data-sf-frame="17-pro-blue"] {
+  --sf-frame-image: url("/assets/frames/17-pro-blue.png");
+}
+html[data-sf-frame="17-pro-orange"] {
+  --sf-frame-image: url("/assets/frames/17-pro-orange.png");
+}
+
+/* ---- bezel variants ---- */
+html[data-sf-frame]:not([data-sf-frame="none"]) [data-sf-device] {
+  position: relative;
+  aspect-ratio: 606 / 1252;
+  align-self: flex-start !important;
+  block-size: auto !important;
+  height: auto !important;
+  padding: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  overflow: visible !important;
+  isolation: isolate;
+}
+
+html[data-sf-frame]:not([data-sf-frame="none"]) [data-sf-device-screen] {
+  position: absolute !important;
+  inset: auto !important;
+  left: 3.9604% !important;
+  top: 1.6773% !important;
+  width: 91.9142% !important;
+  height: 96.6454% !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  aspect-ratio: auto !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border-radius: 14.7217% / 6.7769% !important;
+  overflow: hidden !important;
+  background: #000;
+  box-shadow: none !important;
+  z-index: 1;
+}
+
+html[data-sf-frame]:not([data-sf-frame="none"]) [data-sf-device-screen] img {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+
+html[data-sf-frame]:not([data-sf-frame="none"]) [data-sf-device]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--sf-frame-image) center / 100% 100% no-repeat;
+  filter: drop-shadow(0 22px 34px rgba(8, 12, 20, 0.34)) drop-shadow(0 6px 10px rgba(8, 12, 20, 0.22));
+  pointer-events: none;
+  z-index: 3;
+}
+
+/* The art already includes the dynamic island and camera; hide CSS fakes. */
+html[data-sf-frame]:not([data-sf-frame="none"]) [data-sf-device] .dynamic-island,
+html[data-sf-frame]:not([data-sf-frame="none"]) [data-sf-device] .cl-island,
+html[data-sf-frame]:not([data-sf-frame="none"]) [data-sf-device] .phone-glare {
+  display: none !important;
+}
+
+html[data-sf-frame]:not([data-sf-frame="none"]) [data-sf-device] [data-sf-device-chrome] {
+  background: transparent !important;
+  padding: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+
+/* ---- screen only (no bezel) ---- */
+html[data-sf-frame="none"] [data-sf-device] {
+  position: relative;
+  aspect-ratio: 606 / 1252;
+  align-self: flex-start !important;
+  block-size: auto !important;
+  height: auto !important;
+  padding: 0 !important;
+  border-radius: 13.5% / 6.55% !important;
+  background: transparent !important;
+  box-shadow: 0 22px 44px rgba(8, 12, 20, 0.28) !important;
+  overflow: visible !important;
+}
+
+html[data-sf-frame="none"] [data-sf-device-screen] {
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  aspect-ratio: auto !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border-radius: 13.5% / 6.55% !important;
+  overflow: hidden !important;
+  background: #000;
+  box-shadow: none !important;
+}
+
+html[data-sf-frame="none"] [data-sf-device]::after {
+  display: none;
+}
+
+html[data-sf-frame="none"] [data-sf-device] .dynamic-island,
+html[data-sf-frame="none"] [data-sf-device] .cl-island,
+html[data-sf-frame="none"] [data-sf-device] .phone-glare {
+  display: none !important;
+}
+
+html[data-sf-frame="none"] [data-sf-device] [data-sf-device-chrome] {
+  background: transparent !important;
+  padding: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}

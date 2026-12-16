@@ -106,15 +106,16 @@ storeframe preview --config storeframe/storeframe.config.json
 - 精确调整 **X / Y / 旋转 / 缩放**，以及**重置该元素**；按住 X / Y / 旋转 / 缩放 标签左右拖动即可**滑动微调**（`Shift` 10 倍速、`Alt` 0.1 倍速），输入框同步实时更新。
 
 **外观 Design**
+- **真机边框 Frame**：在 银色（`17-pro-silver`）/ 深蓝（`17-pro-blue`）/ 宇宙橙（`17-pro-orange`）/ 无边框（`none`）之间切换真实 iPhone 17 Pro 边框素材（`assets/frames/`，带透明屏幕切口与灵动岛，自动合成截图）；默认 `17-pro-silver`，也可在配置顶层用 `"frame": "17-pro-blue"` 指定。选中态存入 `edits.design.frame`。
 - 内置模板：4 个**主题预设**色块、强调色 / 香槟色 / 鼠尾草绿 / 画布 / 正文等 token 取色器、字体预设。
-- 自定义模板：通过 `storeframe.config.json` 的可选 `editor` 配置声明取色器与字体选项。
+- 自定义模板：通过 `storeframe.config.json` 的可选 `editor` 配置声明取色器与字体选项；设置 `"editor": { "frames": true }` 即可复用同一套真机边框。
 
 **导出 Export**
 - 选择当前语言或全部语言，点击 **导出截图** 即可在 Studio 内直接跑完整渲染，显示实时日志与输出目录。
 
 **重置与历史**：底部 **重置全部** 可清除所有覆盖（可撤销）；旁边显示保存状态，保存失败可点击重试。
 
-所有修改自动写回 `storeframe.config.json` 的 `edits` 字段（`elements` 变换、`text` 分语言文案、`slides` 排序/覆盖/新增/删除、`design` 预设与 CSS 变量覆盖），之后执行 `storeframe render` 会自动应用相同结果。自定义模板只需引入 `/src/editor.js`、给可拖拽块加 `data-sf-move="<id>"`、给可编辑文字叶子加 `data-sf-text="<path>"`，并可传 `onRerender` 回调让结构性编辑免刷新重渲染（`storeframe init --custom` 生成的模板已内置示例，详见 `skills/storeframe/references/config-schema.md`）。
+所有修改自动写回 `storeframe.config.json` 的 `edits` 字段（`elements` 变换、`text` 分语言文案、`slides` 排序/覆盖/新增/删除、`design` 预设 / 真机边框 / CSS 变量覆盖），之后执行 `storeframe render` 会自动应用相同结果。自定义模板只需引入 `/src/editor.js`、给可拖拽块加 `data-sf-move="<id>"`、给可编辑文字叶子加 `data-sf-text="<path>"`，并可传 `onRerender` 回调让结构性编辑免刷新重渲染；要用真机边框时再引入 `/src/frames.css` 并给手机容器加 `data-sf-device` / `data-sf-device-screen`（`storeframe init --custom` 生成的模板已内置示例，详见 `skills/storeframe/references/config-schema.md`）。
 
 ---
 

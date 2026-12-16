@@ -41,7 +41,7 @@ When a custom `template.html` is active, `storeframe` mounts its directory at `/
 
 ### 1. Server Endpoints
 - `/api/config.json`: Effective config JSON (GET) — saved structural edits (`edits.slides`) are already merged in.
-- `/api/editor`: Editor capability descriptor (GET): `{ isCustom, layoutField, layouts, designVars, fontVars, fonts }`, derived from the template type plus optional `config.editor`.
+- `/api/editor`: Editor capability descriptor (GET): `{ isCustom, layoutField, layouts, designVars, fontVars, fonts, frames, defaultFrame }`, derived from the template type plus optional `config.editor`.
 - `/api/screens?locale=<loc>`: Lists raw PNG filenames available in `rawDir` for the screen picker.
 - `/api/edits`: Visual-editor overrides. `GET` returns `{ edits }`; `PUT` with `{ "edits": { ... } }` persists them into the `edits` block of `storeframe.config.json` and returns `{ ok, edits, config }`.
 - `/api/render`: `POST { locales: [...] }` runs the full renderer from Studio and returns `{ ok, locales, outDir, logs }`.
@@ -49,6 +49,8 @@ When a custom `template.html` is active, `storeframe` mounts its directory at `/
 - `/brand-icon`: Streams `brand.iconPath` if configured.
 - `/src/sdk.js`: Browser helper SDK.
 - `/src/editor.js`: Visual editor module (`createEditor({ config, getLocale, onRerender?, onLocaleChange? })` → `{ apply, applyDesign, mount, refresh, setEnabled, isEnabled, getEdits, undo, redo }`).
+- `/src/frames.css`: Shared device-frame art styles (linked by built-in templates; custom templates opt in by linking it and marking phone markup).
+- `/assets/frames/<variant>.png`: Bundled bezel art (`17-pro-silver`, `17-pro-blue`, `17-pro-orange`; see `assets/frames/ATTRIBUTION.md`).
 
 ### 1b. Visual Editor Contract (optional, for custom templates)
 ```js
@@ -60,10 +62,11 @@ const editor = createEditor({
 });
 // initial render, then:
 editor.mount(document.getElementById("sf-edit-slot")); // toolbar toggle (opens the Studio side panel)
-editor.apply(root); // applies persisted transforms + text overrides + design vars
+editor.apply(root); // applies persisted transforms + text overrides + design vars + frame
 ```
 - `data-sf-move="<stable-id>"` on a draggable block. Transforms are stored in `edits.elements[id] = { dx, dy, rotate?, scale? }` (unscaled artboard px / degrees / factor) and applied via CSS `translate` / `rotate` / `scale`.
 - `data-sf-text="<path>"` on a leaf text node. Overrides are stored in `edits.text[path][locale]`, or under `"*"` when the element also has `data-sf-scope="global"`. Use stable IDs in paths (not array indexes) so copy survives slide reordering.
+- **Device frames (optional)**: link `<link rel="stylesheet" href="/src/frames.css">`, add `"frames": true` under `config.editor`, and mark each phone host with `data-sf-device` plus its clipping screen element with `data-sf-device-screen` (an optional decorative bezel wrapper can take `data-sf-device-chrome`). Keep the host's own width / absolute positioning / rotation classes; `frames.css` supplies `aspect-ratio`, the screen cutout rectangle and the bezel overlay. The editor sets `<html data-sf-frame="<variant>">` from `edits.design.frame` (or the config default), so switching is CSS-only, instant, and works in export captures.
 - Call `editor.apply()` after re-rendering on locale/theme changes. Without `onRerender`, structural edits fall back to a page reload with the editor re-opened automatically.
 - Editor UI language follows `getLocale()` (Chinese for `zh*`, English otherwise); auto-reopen state is kept in `sessionStorage["sf-ed-open"]` (skipped in export captures since `mount()` is only called outside export mode).
 
@@ -79,11 +82,13 @@ editor.apply(root); // applies persisted transforms + text overrides + design va
   "fonts": [
     { "id": "default", "label": "默认字体", "value": "" },
     { "id": "system", "label": "系统字体", "value": "-apple-system, sans-serif" }
-  ]
+  ],
+  "frames": true
 }
 ```
 - `layouts` are written to `slides[i].variant` for custom templates (built-in templates use `archetype` with a built-in list).
 - `designVars` render color pickers; overrides are stored in `edits.design.vars` and applied as CSS custom properties on `document.documentElement` (including export captures). A font option with `value: ""` clears the override so the template's own CSS wins.
+- `frames`: `true` exposes the bundled device frames (Silver / Deep Blue / Cosmic Orange / Screen only) in the Design panel; an array of `{ id, label, image }` declares custom frames styled by your own CSS (`html[data-sf-frame="<id>"]`); `false` hides the section. Built-in templates always expose the bundled frames. The default frame is top-level `"frame": "17-pro-silver"` (or `{ "variant": "..." }`), falling back to `17-pro-silver`; the Studio override is stored in `edits.design.frame` (picking the default clears the override).
 - Built-in templates expose theme presets (`edits.design.preset`), token color pickers, and font stacks automatically.
 
 ### 1d. `edits` Data Model
@@ -97,7 +102,7 @@ editor.apply(root); // applies persisted transforms + text overrides + design va
     "added": [{ "id": "hero-copy", "...": "full slide object" }],
     "removed": ["old-slide"]
   },
-  "design": { "preset": "nordic-mint", "vars": { "--accent": "#157a5e" } }
+  "design": { "preset": "nordic-mint", "vars": { "--accent": "#157a5e" }, "frame": "17-pro-blue" }
 }
 ```
 `applyStructuralEdits()` in `src/edits.js` resolves `slides` into an effective config used by `/api/config.json` and `storeframe render`.

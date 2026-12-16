@@ -46,10 +46,10 @@ function brandMarkHtml(config, sizePx = 42) {
 }
 
 function phoneBezel(screenSrc, cls, lightFrame = false, moveId = "") {
-  return `<div class="phone ${lightFrame ? "light-frame " : ""}${cls}"${
+  return `<div class="phone ${lightFrame ? "light-frame " : ""}${cls}" data-sf-device${
     moveId ? mv(moveId) : ""
   }>
-    <div class="phone-inner">
+    <div class="phone-inner" data-sf-device-screen>
       <div class="dynamic-island"></div>
       <img src="${esc(screenSrc)}" alt="" />
       <div class="phone-glare"></div>

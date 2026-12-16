@@ -16,6 +16,7 @@
 
 import { normalizeEdits, serializeEdits, isEditsEmpty } from "./edits.js";
 import { PRESET_KEYS, THEME_PRESETS } from "./themes.js";
+import { DEFAULT_FRAME_ID, frameVariant, normalizeFrameId } from "./frames.js";
 
 const MIN_DRAG_PX = 3;
 const SAVE_DEBOUNCE_MS = 350;
@@ -482,6 +483,62 @@ body.sf-ed-on [contenteditable="plaintext-only"] {
 .sf-ed-elem-head { display: flex; align-items: center; gap: 8px; margin-block-end: 10px; }
 .sf-ed-btn-row { display: flex; flex-wrap: wrap; gap: 6px; margin-block-start: 10px; }
 
+/* ---- device frames ---- */
+.sf-ed-frames { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.sf-ed-frame {
+  appearance: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  padding: 6px 4px 7px;
+  border: 1px solid rgba(15, 23, 42, 0.12);
+  border-radius: 10px;
+  background: #ffffff;
+  color: #374151;
+  font-family: inherit;
+  font-size: 10.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.12s ease, box-shadow 0.12s ease;
+}
+.sf-ed-frame:hover { border-color: rgba(15, 23, 42, 0.3); }
+.sf-ed-frame.is-active { border-color: #e04f26; box-shadow: 0 0 0 1px #e04f26; color: #111827; }
+.sf-ed-frame-thumb {
+  position: relative;
+  display: grid;
+  place-items: center;
+  inline-size: 100%;
+  block-size: 56px;
+  border-radius: 7px;
+  background: linear-gradient(150deg, #eef1f4 0%, #dfe4ea 100%);
+}
+.sf-ed-frame-thumb img {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  display: block;
+  inline-size: auto;
+  block-size: 92%;
+  max-inline-size: 82%;
+  object-fit: contain;
+  filter: drop-shadow(0 2px 4px rgba(15, 23, 42, 0.22));
+  pointer-events: none;
+}
+.sf-ed-frame-none {
+  display: grid;
+  place-items: center;
+  inline-size: 26px;
+  block-size: 46px;
+  border-radius: 7px;
+  border: 1.5px dashed #9aa3b2;
+  color: #7a8291;
+  font-size: 9px;
+  line-height: 1;
+}
+.sf-ed-frame-name { max-inline-size: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
 /* ---- design ---- */
 .sf-ed-presets { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-block-end: 12px; }
 .sf-ed-preset {
@@ -713,6 +770,8 @@ export function createEditor(options = {}) {
     designVars: [],
     fontVars: [],
     fonts: [],
+    frames: [],
+    defaultFrame: normalizeFrameId(config?.frame) || DEFAULT_FRAME_ID,
     loaded: false,
   };
 
@@ -849,6 +908,40 @@ export function createEditor(options = {}) {
       }
       root.style.setProperty(name, val);
     }
+
+    applyFrame();
+  }
+
+  function currentFrameId() {
+    return (
+      normalizeFrameId(state.edits.design.frame) ||
+      normalizeFrameId(meta.defaultFrame) ||
+      normalizeFrameId(config?.frame) ||
+      DEFAULT_FRAME_ID
+    );
+  }
+
+  function applyFrame() {
+    const root = document.documentElement;
+    const id = currentFrameId();
+    root.dataset.sfFrame = id;
+    const known = meta.frames.find((f) => f.id === id) || frameVariant(id);
+    const image = known?.image || "";
+    let pre = document.getElementById("sf-frame-preload");
+    if (image) {
+      if (!pre) {
+        pre = document.createElement("img");
+        pre.id = "sf-frame-preload";
+        pre.alt = "";
+        pre.setAttribute("aria-hidden", "true");
+        pre.style.cssText =
+          "position:fixed;left:0;top:0;inline-size:1px;block-size:1px;opacity:0;pointer-events:none;";
+        document.body.appendChild(pre);
+      }
+      if (pre.getAttribute("src") !== image) pre.setAttribute("src", image);
+    } else if (pre) {
+      pre.remove();
+    }
   }
 
   function apply(root = document) {
@@ -967,6 +1060,7 @@ export function createEditor(options = {}) {
       .then((data) => {
         if (!data) return;
         meta = { ...meta, ...data, loaded: true, requested: true };
+        if (data.defaultFrame !== undefined) applyDesign();
         if (state.enabled) renderPanelSections();
       })
       .catch(() => {
@@ -1348,7 +1442,29 @@ export function createEditor(options = {}) {
     if (!panel) return;
     const box = panel.querySelector("[data-sf-design]");
     const root = document.documentElement;
+    const zh = isZh();
     let html = "";
+
+    if (meta.frames.length > 0) {
+      const curFrame = currentFrameId();
+      html += `<div class="sf-ed-field" style="gap:7px;margin-block-end:14px">
+        <span class="sf-ed-label" style="font-weight:700;color:#374151">${zh ? "真机边框 Frame" : "Device frame"}</span>
+        <div class="sf-ed-frames">${meta.frames
+          .map((f) => {
+            const name = zh ? f.label || f.id : f.labelEn || f.label || f.id;
+            const thumb = f.image
+              ? `<img src="${esc(f.image)}" alt="" loading="lazy" />`
+              : `<span class="sf-ed-frame-none">${zh ? "无" : "—"}</span>`;
+            return `<button type="button" class="sf-ed-frame ${f.id === curFrame ? "is-active" : ""}" data-set-frame="${esc(
+              f.id,
+            )}" title="${esc(name)}">
+              <span class="sf-ed-frame-thumb">${thumb}</span>
+              <span class="sf-ed-frame-name">${esc(name)}</span>
+            </button>`;
+          })
+          .join("")}</div>
+      </div>`;
+    }
 
     if (!isCustom()) {
       const basePreset = config.theme?.preset || "editorial-warm";
@@ -1402,7 +1518,10 @@ export function createEditor(options = {}) {
       html += `<p class="sf-ed-muted">该自定义模板未声明可调样式。可在配置中添加 <code class="sf-ed-code">editor.designVars</code> / <code class="sf-ed-code">editor.fonts</code>。</p>`;
     }
 
-    const hasDesignEdits = Boolean(state.edits.design.preset) || Object.keys(state.edits.design.vars).length > 0;
+    const hasDesignEdits =
+      Boolean(state.edits.design.preset) ||
+      Boolean(state.edits.design.frame) ||
+      Object.keys(state.edits.design.vars).length > 0;
     html += `<button type="button" class="sf-ed-btn sf-ed-btn-ghost" data-sf-reset-design ${hasDesignEdits ? "" : "disabled"}>恢复默认外观</button>`;
     box.innerHTML = html;
   }
@@ -1783,15 +1902,32 @@ export function createEditor(options = {}) {
     scheduleSave();
   }
 
+  function setDesignFrame(frameId) {
+    const id = normalizeFrameId(frameId);
+    if (!id) return;
+    const base = meta.defaultFrame || DEFAULT_FRAME_ID;
+    const next = id === base ? "" : id;
+    if ((state.edits.design.frame || "") === next) return;
+    pushHistory();
+    if (next) state.edits.design.frame = next;
+    else delete state.edits.design.frame;
+    applyDesign();
+    renderDesign();
+    renderFooter();
+    scheduleSave();
+  }
+
   function resetDesign() {
     const hasPreset = Boolean(state.edits.design.preset);
     const hasVars = Object.keys(state.edits.design.vars).length > 0;
-    if (!hasPreset && !hasVars) return;
+    const hasFrame = Boolean(state.edits.design.frame);
+    if (!hasPreset && !hasVars && !hasFrame) return;
     pushHistory();
     if (!isCustom()) {
       // applyDesign() restores base theme tokens when the preset override goes away.
       state.edits.design.preset = "";
     }
+    delete state.edits.design.frame;
     state.edits.design.vars = {};
     applyDesign();
     renderDesign();
@@ -2596,6 +2732,10 @@ export function createEditor(options = {}) {
     }
     if (btn.dataset.setPreset) {
       setDesignPreset(btn.dataset.setPreset);
+      return;
+    }
+    if (btn.dataset.setFrame) {
+      setDesignFrame(btn.dataset.setFrame);
       return;
     }
     if (btn.dataset.resetVar) {

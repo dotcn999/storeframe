@@ -9,6 +9,7 @@ import {
   normalizeEdits,
   serializeEdits,
 } from "./edits.js";
+import { defaultFrameId, frameMetaList } from "./frames.js";
 
 const BUILTIN_LAYOUTS = [
   { id: "hero-popout", label: "Hero Popout · 悬浮数据卡" },
@@ -87,6 +88,31 @@ export function buildEditorMeta(config) {
       : ["--sans"];
   const fonts = Array.isArray(cfgEditor.fonts) ? cfgEditor.fonts : isCustom ? [] : BUILTIN_FONTS;
 
+  // Device frames: built-in templates always support the bundled art; custom
+  // templates opt in with `editor.frames: true` (bundled variants) or pass a
+  // custom array of { id, label, image } entries styled in their own CSS.
+  let frames = [];
+  if (cfgEditor.frames === false) {
+    frames = [];
+  } else if (Array.isArray(cfgEditor.frames)) {
+    frames = cfgEditor.frames
+      .map((item) =>
+        typeof item === "string"
+          ? frameMetaList().find((f) => f.id === item) || null
+          : item && typeof item.id === "string"
+            ? {
+                id: item.id,
+                label: item.label || item.id,
+                labelEn: item.labelEn || item.label || item.id,
+                image: typeof item.image === "string" ? item.image : "",
+              }
+            : null,
+      )
+      .filter(Boolean);
+  } else if (!isCustom || cfgEditor.frames === true) {
+    frames = frameMetaList();
+  }
+
   return {
     isCustom,
     layoutField: isCustom ? "variant" : "archetype",
@@ -94,6 +120,8 @@ export function buildEditorMeta(config) {
     designVars,
     fontVars,
     fonts,
+    frames,
+    defaultFrame: defaultFrameId(config),
   };
 }
 
