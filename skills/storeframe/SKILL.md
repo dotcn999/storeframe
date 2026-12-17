@@ -2,7 +2,8 @@
 name: storeframe
 description: >-
   Generate editorial-grade or completely bespoke App Store creatives (iPhone
-  6.9" screenshots, Product Page Header banners 5244x2950 and 3840x1646, and
+  6.3" medium-display screenshots 1206x2622 by default, 6.1" / 6.9" selectable,
+  Product Page Header banners 5244x2950 and 3840x1646, and
   Search Results creatives 5244x2950, 3840x2560, and 1920x1280) using raw
   simulator screenshots captured by goldie (or supplied PNGs). Supports both
   built-in editorial presets and per-app custom HTML/CSS templates via
@@ -29,7 +30,7 @@ storeframe doctor
 
 Requires Node.js 20+, `ffmpeg` on `PATH`, and Google Chrome or Chromium (`npx playwright install chromium`, or set `STOREFRAME_BROWSER=/path/to/chrome`).
 
-## Step 1: Obtain raw app screens (`1320 × 2868`)
+## Step 1: Obtain raw app screens (modern iPhone captures, e.g. `1320 × 2868` or `1206 × 2622`)
 
 Check whether the mobile app repository already has Goldie raw captures:
 
@@ -70,6 +71,8 @@ storeframe render --config storeframe/storeframe.config.json --locale all
 ```
 
 `storeframe render` automatically renders every slide, Header size (`5244×2950`, `3840×1646`), and Search Results size (`5244×2950`, `3840×2560`, `1920×1280`), slices `span: 2` / `panorama-bridge` seamlessly, strips alpha (`rgb24`), verifies PNG dimensions and alpha-free status, and writes `storeframe/out/<locale>/preview-board.png`.
+
+**Screenshot size**: screenshots default to App Store Connect's current iPhone **Medium Display** slot — `1206 × 2622` (iPhone 6.3"). Override with `--device iphone-6.1` (`1179 × 2556`) or `--device iphone-6.9` (`1320 × 2868`), or set `"screenshotDevice"` in `storeframe.config.json` (the legacy 6.9" slot is the large-display tab; raw captures of any modern iPhone size can be used as input — the artboard is scaled to the target device).
 
 ## Step 5: Visual inspection & iteration
 

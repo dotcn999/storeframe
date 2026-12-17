@@ -5,7 +5,7 @@
 跨平台 App Store 创意素材生成流水线与 Agent Skill，专为搭配 **[goldie](https://github.com/software-mansion-labs/goldie)** 使用而设计。
 
 - **goldie** 负责驱动 iOS 模拟器（`goldie capture`），自动固定状态栏（`9:41`）并抓取干净的原始应用截图（`goldie/out/raw/iphone-6.9/*.png`）。
-- **storeframe** 接管这些原始 PNG，自动渲染全套可直接上传 App Store Connect 的素材——包括 **iPhone 6.9 英寸截屏**（`1320 × 2868`，含破框浮层、深色景深、跨屏无缝全景与小组件）、以及 Goldie 原生未覆盖的 **标题横幅（Header）**（`5244 × 2950`、`3840 × 1646`）与 **搜索结果创意图（Search Results）**（`5244 × 2950`、`3840 × 2560`、`1920 × 1280`），并自动去除 Alpha 通道（`rgb24`）及校验像素规格。
+- **storeframe** 接管这些原始 PNG，自动渲染全套可直接上传 App Store Connect 的素材——包括 **iPhone 6.3 英寸截屏**（`1206 × 2622`，对应 App Store Connect 当前的默认页签 **带灵动岛的 iPhone（中等显示屏）**；也可切换 `1179 × 2556` 6.1 英寸或 `1320 × 2868` 6.9 英寸，含破框浮层、深色景深、跨屏无缝全景与小组件）、以及 Goldie 原生未覆盖的 **标题横幅（Header）**（`5244 × 2950`、`3840 × 1646`）与 **搜索结果创意图（Search Results）**（`5244 × 2950`、`3840 × 2560`、`1920 × 1280`），并自动去除 Alpha 通道（`rgb24`）及校验像素规格。
 
 ---
 
@@ -85,6 +85,7 @@ storeframe preview --config storeframe/storeframe.config.json
 - 仅重跑某一栏：`--only screenshots`、`--only header` 或 `--only search`
 - 临时切换内置主题：`--theme cobalt-studio`
 - 临时指定外部模板：`--template ./my-style.html`
+- 临时指定截屏尺寸档：`--device iphone-6.3`（默认，`1206 × 2622`）、`--device iphone-6.1`（`1179 × 2556`）或 `--device iphone-6.9`（`1320 × 2868`）；也可在配置中写 `"screenshotDevice"`。
 
 ### 可视化编辑（Studio 侧边面板）
 
@@ -125,7 +126,7 @@ storeframe preview --config storeframe/storeframe.config.json
 
 | 输出路径 | 像素尺寸 | App Store Connect 上传位置 |
 |---|---|---|
-| `screenshots/*.png` | `1320 × 2868` | **App 预览和截屏** → iPhone 6.9 英寸 |
+| `screenshots/*.png` | `1206 × 2622`（默认 6.3 英寸）· `1179 × 2556`（6.1 英寸）· `1320 × 2868`（6.9 英寸） | **App 预览和截屏** → 带灵动岛的 iPhone（中等显示屏） |
 | `header/header-*.png` | `5244 × 2950`、`3840 × 1646` | **标题和搜索结果** → **标题** |
 | `search/search-*.png` | `5244 × 2950`、`3840 × 2560`、`1920 × 1280` | **标题和搜索结果** → **搜索结果** |
 | `preview-board.png` | 总览画板 | 本地视觉验收用（无需上传） |

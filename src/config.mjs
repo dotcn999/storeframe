@@ -1,6 +1,7 @@
 import { existsSync } from "node:fs";
 import { mkdir, readdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, isAbsolute, join, relative, resolve } from "node:path";
+import { describeScreenshotDevice, resolveScreenshotDevice } from "./devices.mjs";
 import { PRESET_KEYS, resolveThemeTokens } from "./themes.js";
 
 function resolveFrom(baseDir, targetPath) {
@@ -57,6 +58,9 @@ export async function loadConfig(configPath, { templateOverride = null } = {}) {
   const outDir = resolveFrom(configDir, parsed.outDir || "./out");
   const iconPath = parsed.brand?.iconPath ? resolveFrom(configDir, parsed.brand.iconPath) : null;
   const resolvedTheme = resolveThemeTokens(preset, parsed.theme?.tokens);
+  const screenshotTarget = describeScreenshotDevice(
+    resolveScreenshotDevice(parsed.screenshotDevice),
+  );
 
   return {
     ...parsed,
@@ -78,6 +82,7 @@ export async function loadConfig(configPath, { templateOverride = null } = {}) {
       preset: resolvedTheme.preset,
       tokens: resolvedTheme.tokens,
     },
+    screenshotTarget,
     targets: {
       screenshots: parsed.targets?.screenshots !== false,
       header: parsed.targets?.header !== false,
@@ -330,8 +335,11 @@ export async function scaffoldConfig({
   const searchDirs = fromGoldieDir
     ? [resolve(cwd, fromGoldieDir)]
     : [
+        resolve(cwd, "goldie/out/raw/iphone-6.3"),
         resolve(cwd, "goldie/out/raw/iphone-6.9"),
+        resolve(cwd, "out/raw/iphone-6.3"),
         resolve(cwd, "out/raw/iphone-6.9"),
+        resolve(cwd, "raw/iphone-6.3"),
         resolve(cwd, "raw/iphone-6.9"),
       ];
 
@@ -359,6 +367,7 @@ export async function scaffoldConfig({
     locales: [locale],
     rawDir: relRaw,
     outDir: "./out",
+    screenshotDevice: "iphone-6.3",
     ...(!customTemplate ? { theme: { preset: "editorial-warm" } } : {}),
     targets: {
       screenshots: true,

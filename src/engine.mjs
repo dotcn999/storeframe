@@ -5,6 +5,11 @@ import { homedir } from "node:os";
 import { join, relative } from "node:path";
 import { chromium } from "playwright-core";
 import { collectReferencedScreens, loadConfig, resolveRawFile } from "./config.mjs";
+import {
+  describeScreenshotDevice,
+  resolveScreenshotDevice,
+  screenshotFit,
+} from "./devices.mjs";
 import { applyStructuralEdits } from "./edits.js";
 import { getEntryPath, startStoreframeServer } from "./server.mjs";
 
@@ -152,11 +157,17 @@ export async function renderAll({
   skipBoard = false,
   themeOverride = null,
   templateOverride = null,
+  deviceOverride = null,
 }) {
   // Apply structural edits saved by the visual editor (slide order, screen or
   // layout overrides, added / removed slides) so CLI renders match the Studio.
   const loadedConfig = await loadConfig(configPath, { templateOverride });
   const config = applyStructuralEdits(loadedConfig, loadedConfig.edits);
+  if (deviceOverride) {
+    config.screenshotTarget = describeScreenshotDevice(resolveScreenshotDevice(deviceOverride));
+  }
+  const shotTarget = config.screenshotTarget;
+  const shotFit = screenshotFit(shotTarget);
   const isCustom = Boolean(config._meta.templatePath);
   const entryPath = getEntryPath(config);
   const targetLocales =
@@ -202,6 +213,9 @@ export async function renderAll({
       const outputs = [];
 
       console.log(`\nRendering App Store creatives [${locale}]${isCustom ? ` (custom: ${config._meta.templatePath})` : ""}...`);
+      if (doScreenshots) {
+        console.log(`  Screenshot target: ${shotTarget.id} (${shotTarget.width}×${shotTarget.height})`);
+      }
 
       if (doScreenshots) {
         await mkdir(join(outDir, "screenshots"), { recursive: true });
@@ -212,20 +226,23 @@ export async function renderAll({
             const rightNum = String(slotNum + 1).padStart(2, "0");
             slotNum += 2;
             const tmpPano = join(tmpDir, `${locale}-${slide.id}.png`);
+            const panoCssW = shotFit.cssW * 2;
+            const panoCssH = shotFit.cssH;
             await capturePage(
               browser,
-              `${baseUrl}${entryPath}?export=${encodeURIComponent(slide.id)}&locale=${encodeURIComponent(locale)}${themeQuery}`,
-              1320,
-              1434,
-              2,
+              `${baseUrl}${entryPath}?export=${encodeURIComponent(slide.id)}&locale=${encodeURIComponent(locale)}${themeQuery}&fitW=${panoCssW}&fitH=${panoCssH}`,
+              panoCssW,
+              panoCssH,
+              shotTarget.dpr,
               tmpPano,
             );
             const leftOut = join(outDir, "screenshots", `${leftNum}-${slide.id}-left.png`);
             const rightOut = join(outDir, "screenshots", `${rightNum}-${slide.id}-right.png`);
-            toRgb24Png(tmpPano, leftOut, "crop=1320:2868:0:0");
-            toRgb24Png(tmpPano, rightOut, "crop=1320:2868:1320:0");
-            outputs.push({ path: leftOut, w: 1320, h: 2868 });
-            outputs.push({ path: rightOut, w: 1320, h: 2868 });
+            const { width: sw, height: sh } = shotTarget;
+            toRgb24Png(tmpPano, leftOut, `crop=${sw}:${sh}:0:0`);
+            toRgb24Png(tmpPano, rightOut, `crop=${sw}:${sh}:${sw}:0`);
+            outputs.push({ path: leftOut, w: sw, h: sh });
+            outputs.push({ path: rightOut, w: sw, h: sh });
           } else {
             const num = String(slotNum).padStart(2, "0");
             slotNum += 1;
@@ -233,14 +250,14 @@ export async function renderAll({
             const tileOut = join(outDir, "screenshots", `${num}-${slide.id}.png`);
             await capturePage(
               browser,
-              `${baseUrl}${entryPath}?export=${encodeURIComponent(slide.id)}&locale=${encodeURIComponent(locale)}${themeQuery}`,
-              660,
-              1434,
-              2,
+              `${baseUrl}${entryPath}?export=${encodeURIComponent(slide.id)}&locale=${encodeURIComponent(locale)}${themeQuery}&fitW=${shotFit.cssW}&fitH=${shotFit.cssH}`,
+              shotFit.cssW,
+              shotFit.cssH,
+              shotTarget.dpr,
               tmpTile,
             );
             toRgb24Png(tmpTile, tileOut);
-            outputs.push({ path: tileOut, w: 1320, h: 2868 });
+            outputs.push({ path: tileOut, w: shotTarget.width, h: shotTarget.height });
           }
         }
       }
@@ -388,6 +405,8 @@ export async function runDoctor({ configPath = null, templateOverride = null } =
       console.log(`  • Theme:    ${config.theme.preset}`);
     }
     console.log(`  • Slides:   ${config.slides.length} entries`);
+    const target = config.screenshotTarget;
+    console.log(`  • Screenshots: ${target.id} (${target.width}×${target.height})`);
     const missing = validateRawInputs(config, config.locales);
     if (missing.length === 0) {
       console.log("  ✓ All referenced raw PNG files exist.");

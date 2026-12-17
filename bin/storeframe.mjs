@@ -8,12 +8,13 @@ function printHelp() {
 
 Usage:
   storeframe init    [--from-goldie <dir>] [--out <path>] [--custom]
-  storeframe render  [--config <path>] [--template <path>] [--locale <loc|all>] [--only screenshots|header|search] [--theme <preset>] [--skip-board]
+  storeframe render  [--config <path>] [--template <path>] [--locale <loc|all>] [--only screenshots|header|search] [--theme <preset>] [--device iphone-6.3|iphone-6.1|iphone-6.9] [--skip-board]
   storeframe preview [--config <path>] [--template <path>] [--port <port>]
   storeframe doctor  [--config <path>] [--template <path>]
   storeframe help
 
 Presets (built-in template): editorial-warm | obsidian-gold | nordic-mint | cobalt-studio
+Screenshot devices: iphone-6.3 (default, 1206x2622, ASC medium display) | iphone-6.1 (1179x2556) | iphone-6.9 (1320x2868)
 Custom templates: pass --custom on init or set "template": "./template.html" in config.
 `);
 }
@@ -56,6 +57,7 @@ async function main() {
     const only = getFlag(args, "--only");
     const themeOverride = getFlag(args, "--theme");
     const templateOverride = getFlag(args, "--template");
+    const deviceOverride = getFlag(args, "--device");
     const skipBoard = args.includes("--skip-board");
 
     const cfg = await loadConfig(configPath, { templateOverride });
@@ -66,7 +68,7 @@ async function main() {
           ? localeArg.split(",").map((s) => s.trim())
           : [cfg.locales[0]];
 
-    await renderAll({ configPath, locales, only, skipBoard, themeOverride, templateOverride });
+    await renderAll({ configPath, locales, only, skipBoard, themeOverride, templateOverride, deviceOverride });
     return;
   }
 

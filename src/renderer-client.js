@@ -403,6 +403,24 @@ function renderSearch(config, locale, fallbackLocale) {
   </section>`;
 }
 
+/**
+ * In export mode the artboard (660×1434 or 1320×1434 logical px) is scaled
+ * uniformly to cover the CSS-pixel box of the target device (`fitW × fitH`),
+ * so screenshots land at exact App Store Connect pixel sizes.
+ */
+function applyExportFit(target) {
+  const params = new URLSearchParams(location.search);
+  const fitW = Number(params.get("fitW"));
+  const fitH = Number(params.get("fitH"));
+  if (!Number.isFinite(fitW) || !Number.isFinite(fitH) || fitW <= 0 || fitH <= 0) return;
+  const scaler = target.querySelector(".slot-scaler");
+  if (!scaler) return;
+  const baseW = Number(target.dataset.baseW) || 660;
+  const scale = Math.max(fitW / baseW, fitH / 1434);
+  scaler.style.setProperty("transform-origin", "top left", "important");
+  scaler.style.setProperty("transform", `scale(${scale})`, "important");
+}
+
 function scaleStudioSlots() {
   if (document.body.classList.contains("export-mode")) return;
   document.querySelectorAll("[data-base-w]").forEach((slot) => {
@@ -470,12 +488,18 @@ async function init() {
       0,
     );
 
+    const shot = config.screenshotTarget || {
+      width: 1206,
+      height: 2622,
+      label: 'iPhone 6.3 英寸 · 中等显示屏（ASC 默认）',
+      labelEn: 'iPhone 6.3" · Medium display (ASC default)',
+    };
     const screenshotsSection = config.targets.screenshots
       ? `<section class="section-block">
           <h2 class="section-heading">${
             isZh
-              ? 'App 截屏 · iPhone 6.9 英寸（1320 × 2868）'
-              : 'App Screenshots · iPhone 6.9" (1320 × 2868)'
+              ? `App 截屏 · ${shot.label}（${shot.width} × ${shot.height}）`
+              : `App Screenshots · ${shot.labelEn} (${shot.width} × ${shot.height})`
           }</h2>
           <div class="iphone-strip" style="--strip-cols:${stripCols};">
             ${config.slides.map((s) => renderSlide(s, currentLocale, fallbackLocale)).join("")}
@@ -545,7 +569,10 @@ async function init() {
     if (exportId) {
       document.body.classList.add("export-mode");
       const target = document.querySelector(`[data-export-id="${CSS.escape(exportId)}"]`);
-      if (target) target.classList.add("is-export-target");
+      if (target) {
+        target.classList.add("is-export-target");
+        applyExportFit(target);
+      }
     } else {
       requestAnimationFrame(scaleStudioSlots);
       setTimeout(scaleStudioSlots, 120);

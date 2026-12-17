@@ -5,7 +5,7 @@ English | [中文](./README.zh-CN.md)
 Cross-platform App Store creative pipeline & Agent Skill designed to pair with **[goldie](https://github.com/software-mansion-labs/goldie)**.
 
 - **goldie** drives the iOS simulator (`goldie capture`) to produce clean, status-bar-pinned raw app screens (`goldie/out/raw/iphone-6.9/*.png`).
-- **storeframe** turns those raw PNGs into upload-ready App Store **iPhone 6.9" Screenshots** (`1320 × 2868`), **Product Page Headers** (`5244 × 2950`, `3840 × 1646`), and **Search Results Creatives** (`5244 × 2950`, `3840 × 2560`, `1920 × 1280`), stripping alpha (`rgb24`) and verifying PNG dimensions automatically.
+- **storeframe** turns those raw PNGs into upload-ready App Store **iPhone 6.3" Screenshots** (`1206 × 2622` — App Store Connect's default **iPhone with Dynamic Island / Medium Display** slot; `1179 × 2556` for 6.1" and `1320 × 2868` for legacy 6.9" are selectable), **Product Page Headers** (`5244 × 2950`, `3840 × 1646`), and **Search Results Creatives** (`5244 × 2950`, `3840 × 2560`, `1920 × 1280`), stripping alpha (`rgb24`) and verifying PNG dimensions automatically.
 
 ## Prerequisites
 
@@ -77,6 +77,7 @@ Useful flags:
 - Render a single slot: `--only screenshots`, `--only header`, or `--only search`
 - Try another built-in preset: `--theme cobalt-studio`
 - Override template path: `--template ./my-style.html`
+- Screenshot device slot: `--device iphone-6.3` (default, `1206 × 2622`), `--device iphone-6.1` (`1179 × 2556`), or `--device iphone-6.9` (`1320 × 2868`); or set `"screenshotDevice"` in config.
 
 ### Visual Editing (Studio Side Panel)
 
@@ -115,7 +116,7 @@ Rendered `rgb24` (alpha-free) PNGs are saved under `storeframe/out/<locale>/`:
 
 | Output Path | Dimensions | App Store Connect Slot |
 |---|---|---|
-| `screenshots/*.png` | `1320 × 2868` | **App Previews and Screenshots** → iPhone 6.9" |
+| `screenshots/*.png` | `1206 × 2622` (default, 6.3") · `1179 × 2556` (6.1") · `1320 × 2868` (6.9") | **App Previews and Screenshots** → iPhone with Dynamic Island (Medium Display) |
 | `header/header-*.png` | `5244 × 2950`, `3840 × 1646` | **Header and Search Results** → **Header** |
 | `search/search-*.png` | `5244 × 2950`, `3840 × 2560`, `1920 × 1280` | **Header and Search Results** → **Search Results** |
 | `preview-board.png` | Contact sheet | Local visual review (do not upload) |

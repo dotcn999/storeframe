@@ -129,7 +129,25 @@ export function applyExportMode(exportId) {
     cur = parent;
   }
   target.classList.add("sf-export-target");
+  applyExportFit(target);
   return true;
+}
+
+/**
+ * Scale the export target's `.slot-scaler` uniformly so the artboard covers the
+ * CSS-pixel box (`fitW × fitH`) requested by the renderer, producing exact
+ * App Store Connect device sizes (e.g. 1206 × 2622 for iPhone 6.3").
+ */
+function applyExportFit(target) {
+  const params = new URLSearchParams(location.search);
+  const fitW = Number(params.get("fitW"));
+  const fitH = Number(params.get("fitH"));
+  if (!Number.isFinite(fitW) || !Number.isFinite(fitH) || fitW <= 0 || fitH <= 0) return;
+  const scaler = target.querySelector(".slot-scaler") || target.firstElementChild || target;
+  const baseW = Number(target.dataset.baseW) || 660;
+  const scale = Math.max(fitW / baseW, fitH / 1434);
+  scaler.style.setProperty("transform-origin", "top left", "important");
+  scaler.style.setProperty("transform", `scale(${scale})`, "important");
 }
 
 let resizeBound = false;

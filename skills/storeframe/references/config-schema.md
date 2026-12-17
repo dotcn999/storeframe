@@ -14,6 +14,7 @@ All relative paths (`template`, `rawDir`, `outDir`, `brand.iconPath`) resolve re
   "locales": ["zh-CN", "en-US"],
   "rawDir": "../goldie/out/raw/iphone-6.9/{locale}",
   "outDir": "./out",
+  "screenshotDevice": "iphone-6.3",
   "theme": {
     "preset": "editorial-warm",
     "tokens": { "--accent": "#e04f26" }
@@ -32,6 +33,7 @@ All relative paths (`template`, `rawDir`, `outDir`, `brand.iconPath`) resolve re
 - **`template`** (optional): Path to a custom HTML entrypoint relative to `storeframe.config.json` (can also be overridden via CLI `--template <path>`). When omitted, the built-in editorial template is used.
 - **Localized values**: Any text field accepts `"string"` or `{ "zh-CN": "...", "en-US": "..." }`.
 - **`rawDir`**: Supports `{locale}` template; automatically falls back to the base directory without `{locale}` when a locale subfolder does not exist.
+- **`screenshotDevice`** (optional, default `"iphone-6.3"`): Target App Store Connect screenshot slot. `iphone-6.3` → `1206 × 2622` (ASC default "iPhone with Dynamic Island / Medium Display"), `iphone-6.1` → `1179 × 2556`, `iphone-6.9` → `1320 × 2868` (legacy large display). Can be overridden per render with `--device <id>`.
 
 ---
 
@@ -123,8 +125,8 @@ await markReady();             // Waits for fonts + images, scales Studio slots,
 
 | Target | `data-export-id` | Logical Artboard Size | Capture Scale | Output PNG Size |
 |---|---|---|---|---|
-| Single screenshot slide | `<slide.id>` | `660 × 1434` | `2x` | `1320 × 2868` |
-| 2-tile panorama slide (`span: 2`) | `<slide.id>` | `1320 × 1434` | `2x` | Sliced into two `1320 × 2868` PNGs |
+| Single screenshot slide | `<slide.id>` | `660 × 1434` | `3x`, scaled to `fitW × fitH` | `1206 × 2622` (default `iphone-6.3`; `1179 × 2556` / `1320 × 2868` selectable) |
+| 2-tile panorama slide (`span: 2`) | `<slide.id>` | `1320 × 1434` | `3x`, scaled to `fitW × fitH` | Sliced into two `1206 × 2622` PNGs (same device target) |
 | Header 16:9 | `header-16x9` | `2622 × 1475` | `2x` | `5244 × 2950` |
 | Header Ultra-Wide | `header-wide` | `1920 × 823` | `2x` | `3840 × 1646` |
 | Search 16:9 | `search-16x9` | `2622 × 1475` | `2x` | `5244 × 2950` |
@@ -132,6 +134,7 @@ await markReady();             // Waits for fonts + images, scales Studio slots,
 
 Notes:
 - Mark Studio toolbar/chrome elements with `data-sf-chrome` so `applyExportMode()` hides them automatically during export.
+- Screenshot artboards stay authored at their logical `660 × 1434` (or `1320 × 1434`) size; during export the renderer passes `fitW` / `fitH` (CSS px of the target device) and `applyExportMode()` (SDK) or the built-in renderer scales `.slot-scaler` uniformly to cover that box, so no per-device CSS is needed.
 - In custom template mode, set `"header": { "wideUltra": false }` or `"targets": { "header": false }` if you want to skip specific wide slots.
 
 ---
